@@ -88,6 +88,7 @@ Aplica a **todas** las páginas:
 
 ### 3.7 Logout
 - [ ] Avatar → Cerrar Sesión → vuelve a la home como invitado; la topbar muestra Iniciar Sesión/Registrarse.
+- [ ] Tras entrar con la cuenta de Ibercivis, Cerrar Sesión cierra también la sesión de Ibercivis: vuelve a la home sin pedir confirmación, y el siguiente "Iniciar sesión con tu cuenta Ibercivis" pide la contraseña.
 
 ---
 
