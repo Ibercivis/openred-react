@@ -217,13 +217,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = async (): Promise<void> => {
+    let ibercivisSignOutUrl: string | undefined;
     try {
-      await apiService.logout();
+      ibercivisSignOutUrl = await apiService.logout();
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
       dispatch({ type: 'AUTH_LOGOUT' });
     }
+    // The Ibercivis sign-out comes back to the home page on its own.
+    if (ibercivisSignOutUrl) window.location.assign(ibercivisSignOutUrl);
   };
 
   const clearError = (): void => {

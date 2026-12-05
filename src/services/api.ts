@@ -206,9 +206,12 @@ class ApiService {
   // app any more. POST /dj-rest-auth/registration/ stays open for the Flutter
   // client, which calls it itself. LOCAL-DEV.md has the reasoning.
 
-  async logout(): Promise<void> {
+  /** Deletes the token on the server. After an Ibercivis sign-in, answers with
+   *  the Ibercivis sign-out to visit. */
+  async logout(): Promise<string | undefined> {
     try {
-      await this.api.post('/dj-rest-auth/logout/');
+      const response = await this.api.post<{ ibercivis_sign_out_url?: string }>('/dj-rest-auth/logout/');
+      return response.data.ibercivis_sign_out_url;
     } finally {
       this.clearTokens();
     }
