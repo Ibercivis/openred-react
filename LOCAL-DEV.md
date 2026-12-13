@@ -100,6 +100,22 @@ One caveat: `npm ci` deletes `node_modules`, and it fails with `ENOTEMPTY` on
 | 3010 | this app — set in `.env`, because **3000 and 3001 are taken** by the other Ibercivis frontends on a development laptop |
 | 8020 | the local OpenRed API |
 
+### Tests
+
+`CI=true npm test -- --watchAll=false` runs them. The `jest` block in `package.json` is what lets
+them load at all: the Jest inside `react-scripts` 5 reads a package's `main` and ignores its
+`exports`, and three dependencies need something else.
+
+- `axios` 1.x points `main` at an ES module; the mapping sends Jest to its CommonJS build.
+- `react-router-dom` 7.7.0 names a `main`, `dist/main.js`, that is not in the package; the mapping
+  names the file that is, and does the same for `react-router/dom`.
+- `oauth4webapi` ships only ES modules, so it is transformed like the app's own code.
+
+`src/setupTests.ts` also gives jsdom the `TextEncoder` that `react-router` 7 reads. A mapping can go
+once the package it names gives Jest a `main` it can load.
+
+There is no test that renders the whole app: the map needs WebGL, which jsdom does not have.
+
 ## CORS, which turned out not to be a problem
 
 `CORS_SOLUTION.md` in this repository is about an older state of things and its "install
