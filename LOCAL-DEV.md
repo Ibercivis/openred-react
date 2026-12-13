@@ -159,8 +159,7 @@ offers to link that account. Which one depends on `IBERCIVIS_ACCOUNT_LINKING` in
 `LOCAL-DEV.md` says when each applies. With the offer, the callback page shows
 `src/pages/IbercivisAccountLinkStep.tsx` and signs in only if the person accepts. Declining goes
 back to `/login` and posts nothing. The step's text is a placeholder, and
-`IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/services/ibercivisAccount.ts` names its version. Change
-the two together, and the API's copy of that version with them.
+`IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/services/ibercivisAccount.ts` names its version.
 
 `CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
 step's tests. The step imports neither `react-router-dom` nor `axios`, because this Jest cannot
