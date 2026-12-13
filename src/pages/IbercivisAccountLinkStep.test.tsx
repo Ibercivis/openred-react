@@ -18,6 +18,8 @@ test('names the account it would link before anything is linked', () => {
   const { accept } = showStep();
 
   expect(screen.getByText(/veteran@openred\.invalid/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /terms of service/i })).toHaveAttribute('href', '/terms-of-service');
+  expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy-policy');
   expect(accept).not.toHaveBeenCalled();
 });
 
