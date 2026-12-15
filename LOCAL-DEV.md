@@ -184,7 +184,8 @@ step's tests.
 asks `GET /dj-rest-auth/sign-in-options/` once per load (`src/services/signInOptions.ts`), and hides
 the password form, the reset link and the Google button until the answer says they are open.
 `/reset-password` and `/reset-password/confirm` say passwords are over instead of showing a form,
-so a reset mail sent before the switch leads nowhere. The paragraph under the button says an existing
+so a reset mail sent before the switch leads nowhere. `/verify-email` says the same instead of
+confirming the address, for a confirmation mail sent before the switch. The paragraph under the button says an existing
 account is linked rather than signed into with its password.
 
 The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
