@@ -151,6 +151,12 @@ const LoginPage: React.FC = () => {
         </Box>
       )}
 
+      {ibercivisAccountOnly && !ibercivisAccountEnabled && (
+        <Banner variant="danger" title={t('auth:login.errorTitle')}>
+          {t('auth:ibercivis.unavailable')}
+        </Banner>
+      )}
+
       {ibercivisAccountEnabled && (
         <Box sx={{ mb: 3 }}>
           <PrimaryButton loading={ibercivisLoading} onClick={ibercivisSignIn} type="button">
