@@ -170,7 +170,16 @@ succeeds and the bundle is fine; there is nothing to fix here.
 newcomer signs in with an Ibercivis account, which **creates a separate OpenRed account** with none
 of the measurements of any account they already have — the paragraph under the button says so
 before anybody presses it. Where an OpenRed account already holds the address the service sends,
-the API refuses the arrival and the page says to use that account's password instead.
+the API either refuses the arrival, and the page says to use that account's password instead, or
+offers to link that account. Which one depends on `IBERCIVIS_ACCOUNT_LINKING` in the API; its
+`LOCAL-DEV.md` says when each applies. With the offer, the callback page shows
+`src/pages/IbercivisAccountLinkStep.tsx` and signs in only if the person accepts. Declining goes
+back to `/login` and posts nothing. The step's text is a placeholder, and
+`IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/services/ibercivisAccount.ts` names its version.
+
+`CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
+step's tests. The step imports neither `react-router-dom` nor `axios`, because this Jest cannot
+resolve either of them, which is also why `src/App.test.tsx` fails before running a single test.
 
 The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
 This app no longer has a `register()` anywhere, which is the point: the closure is the web's, and

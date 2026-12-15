@@ -1,6 +1,10 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { API_BASE_URL } from '../config/api';
-import { IbercivisAccountCode } from './ibercivisAccount';
+import {
+  IBERCIVIS_ACCOUNT_LINK_WORDING,
+  IbercivisAccountCode,
+  IbercivisAccountLinkOffer,
+} from './ibercivisAccount';
 import {
   User,
   DeviceModel,
@@ -193,11 +197,25 @@ class ApiService {
   /**
    * Posts what `src/services/ibercivisAccount.ts` brought back from the
    * service. The answer is the same token shape a password sign-in gives, so
-   * everything after this point is identical.
+   * everything after this point is identical -- unless an OpenRed account
+   * already holds the address. Then the API answers 202 with an offer to link
+   * that account and no token, and this returns the offer.
    */
-  async loginWithIbercivis(code: IbercivisAccountCode): Promise<AuthTokens> {
+  async loginWithIbercivis(code: IbercivisAccountCode): Promise<IbercivisAccountLinkOffer | null> {
     this.clearTokens();
-    const response: AxiosResponse<AuthTokens> = await this.api.post('/dj-rest-auth/ibercivis/', code);
+    const response = await this.api.post('/dj-rest-auth/ibercivis/', code);
+    if (response.status === 202) return response.data as IbercivisAccountLinkOffer;
+    this.setTokens(response.data as AuthTokens);
+    return null;
+  }
+
+  /** Accepts the offer: links the two accounts, and signs in like any sign-in. */
+  async acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Promise<AuthTokens> {
+    this.clearTokens();
+    const response: AxiosResponse<AuthTokens> = await this.api.post('/dj-rest-auth/ibercivis/link/', {
+      link_ticket: offer.link_ticket,
+      wording: IBERCIVIS_ACCOUNT_LINK_WORDING,
+    });
     this.setTokens(response.data);
     return response.data;
   }

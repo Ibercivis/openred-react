@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
-import { finishIbercivisAccountSignIn } from '../services/ibercivisAccount';
+import { finishIbercivisAccountSignIn, IbercivisAccountLinkOffer } from '../services/ibercivisAccount';
+import { IbercivisAccountLinkStep } from './IbercivisAccountLinkStep';
 import { AuthShell } from '../components/ui/AuthShell';
 import { Banner } from '../components/ui/Banner';
 import { MONO } from '../theme/theme';
@@ -16,12 +17,17 @@ import { darkTokens as T } from '../theme/tokens';
  * map signed in. Three things can go wrong instead: the person declined at the
  * service, the answer is not the one this browser asked for, or the API refuses
  * the arrival -- `AuthContext.loginWithIbercivis` says which refusal is which.
+ *
+ * When an OpenRed account already holds the address, the API may offer to link
+ * it instead, and the page asks before signing anybody in.
  */
 const IbercivisAccountCallbackPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(['auth']);
-  const { loginWithIbercivis, error } = useAuth();
+  const { loginWithIbercivis, acceptIbercivisLink, error } = useAuth();
   const [failed, setFailed] = useState(false);
+  const [offer, setOffer] = useState<IbercivisAccountLinkOffer | null>(null);
+  const [linking, setLinking] = useState(false);
   // The code and its verifier are good once, and StrictMode runs effects twice.
   const started = useRef(false);
 
@@ -31,8 +37,9 @@ const IbercivisAccountCallbackPage: React.FC = () => {
     (async () => {
       try {
         const code = await finishIbercivisAccountSignIn(new URL(window.location.href));
-        await loginWithIbercivis(code);
-        navigate('/', { replace: true });
+        const linkOffer = await loginWithIbercivis(code);
+        if (linkOffer) setOffer(linkOffer);
+        else navigate('/', { replace: true });
       } catch {
         setFailed(true);
       }
@@ -40,13 +47,34 @@ const IbercivisAccountCallbackPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const accept = async () => {
+    if (!offer) return;
+    setLinking(true);
+    try {
+      await acceptIbercivisLink(offer);
+      navigate('/', { replace: true });
+    } catch {
+      setOffer(null);
+      setFailed(true);
+    } finally {
+      setLinking(false);
+    }
+  };
+
   return (
     <AuthShell
       kicker={t('auth:ibercivis.kicker')}
       title={t('auth:ibercivis.title')}
       footer={<Link to="/login">{t('auth:ibercivis.backToSignIn')}</Link>}
     >
-      {failed ? (
+      {offer ? (
+        <IbercivisAccountLinkStep
+          email={offer.email}
+          busy={linking}
+          onAccept={accept}
+          onDecline={() => navigate('/login', { replace: true })}
+        />
+      ) : failed ? (
         <Banner variant="danger" title={t('auth:ibercivis.errorTitle')}>
           {error || t('auth:ibercivis.failed')}
         </Banner>
