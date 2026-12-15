@@ -14,6 +14,7 @@ import { Form, FieldRow, FieldLabel, FieldError, AuthInput, PrimaryButton, Ghost
 import { Banner } from '../components/ui/Banner';
 import { darkTokens as T } from '../theme/tokens';
 import { ibercivisAccountEnabled, startIbercivisAccountSignIn } from '../services/ibercivisAccount';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -22,6 +23,8 @@ const LoginPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [ibercivisLoading, setIbercivisLoading] = useState(false);
+  // The password form, its reset link and Google, which the API may have closed.
+  const showOwnSignIn = useIbercivisAccountOnly() === false;
 
   const ibercivisSignIn = async () => {
     try {
@@ -153,46 +156,48 @@ const LoginPage: React.FC = () => {
             {t('auth:ibercivis.signIn')}
           </PrimaryButton>
           <Typography sx={{ mt: 1.25, fontSize: 12, lineHeight: 1.5, color: T.textMid }}>
-            {t('auth:ibercivis.separateAccount')}
+            {showOwnSignIn ? t('auth:ibercivis.separateAccount') : t('auth:ibercivis.onlyWayIn')}
           </Typography>
-          <AuthDivider>{t('auth:login.orSignInWithPassword')}</AuthDivider>
+          {showOwnSignIn && <AuthDivider>{t('auth:login.orSignInWithPassword')}</AuthDivider>}
         </Box>
       )}
 
-      <Form onSubmit={handleSubmit(onSubmit)}>
-        <FieldRow>
-          <FieldLabel required>{t('auth:login.emailLabel')}</FieldLabel>
-          <AuthInput type="email" placeholder={t('common:emailPlaceholder')} error={!!errors.email} {...register('email')} />
-          {errors.email && <FieldError>{errors.email.message}</FieldError>}
-        </FieldRow>
+      {showOwnSignIn && (
+        <Form onSubmit={handleSubmit(onSubmit)}>
+          <FieldRow>
+            <FieldLabel required>{t('auth:login.emailLabel')}</FieldLabel>
+            <AuthInput type="email" placeholder={t('common:emailPlaceholder')} error={!!errors.email} {...register('email')} />
+            {errors.email && <FieldError>{errors.email.message}</FieldError>}
+          </FieldRow>
 
-        <FieldRow>
-          <FieldLabel required>{t('auth:login.passwordLabel')}</FieldLabel>
-          <AuthInput type="password" placeholder="••••••••" error={!!errors.password} {...register('password')} />
-          {errors.password && <FieldError>{errors.password.message}</FieldError>}
-        </FieldRow>
+          <FieldRow>
+            <FieldLabel required>{t('auth:login.passwordLabel')}</FieldLabel>
+            <AuthInput type="password" placeholder="••••••••" error={!!errors.password} {...register('password')} />
+            {errors.password && <FieldError>{errors.password.message}</FieldError>}
+          </FieldRow>
 
-        <MuiLink
-          component={Link}
-          to="/reset-password"
-          sx={{ alignSelf: 'flex-start', fontSize: 12, color: T.textMid, textDecoration: 'none', '&:hover': { color: T.text } }}
-        >
-          {t('auth:login.forgotPassword')}
-        </MuiLink>
+          <MuiLink
+            component={Link}
+            to="/reset-password"
+            sx={{ alignSelf: 'flex-start', fontSize: 12, color: T.textMid, textDecoration: 'none', '&:hover': { color: T.text } }}
+          >
+            {t('auth:login.forgotPassword')}
+          </MuiLink>
 
-        <PrimaryButton loading={loading}>{t('auth:login.submit')}</PrimaryButton>
+          <PrimaryButton loading={loading}>{t('auth:login.submit')}</PrimaryButton>
 
-        <AuthDivider>{t('auth:login.orContinueWith')}</AuthDivider>
+          <AuthDivider>{t('auth:login.orContinueWith')}</AuthDivider>
 
-        <GhostButton
-          onClick={() => googleLogin()}
-          disabled={loading}
-          loading={googleLoading}
-          startIcon={<GoogleIcon sx={{ fontSize: 18 }} />}
-        >
-          {googleLoading ? t('auth:login.connecting') : t('auth:login.continueWithGoogle')}
-        </GhostButton>
-      </Form>
+          <GhostButton
+            onClick={() => googleLogin()}
+            disabled={loading}
+            loading={googleLoading}
+            startIcon={<GoogleIcon sx={{ fontSize: 18 }} />}
+          >
+            {googleLoading ? t('auth:login.connecting') : t('auth:login.continueWithGoogle')}
+          </GhostButton>
+        </Form>
+      )}
     </AuthShell>
   );
 };

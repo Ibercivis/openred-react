@@ -815,6 +815,12 @@ class ApiService {
     return response.data;
   }
 
+  /** Which sign-in forms to show. src/services/signInOptions.ts reads it. */
+  async getSignInOptions(): Promise<{ ibercivis_account_only: boolean }> {
+    const response = await this.api.get<{ ibercivis_account_only: boolean }>('/dj-rest-auth/sign-in-options/');
+    return response.data;
+  }
+
   // Email verification
   async verifyEmail(key: string): Promise<void> {
     const response: AxiosResponse<void> = await this.api.post('/dj-rest-auth/registration/verify-email/', {

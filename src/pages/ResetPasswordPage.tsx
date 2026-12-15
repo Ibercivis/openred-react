@@ -10,6 +10,8 @@ import { AuthShell } from '../components/ui/AuthShell';
 import { Form, FieldRow, FieldLabel, FieldError, AuthInput, PrimaryButton } from '../components/ui/Form';
 import { Banner } from '../components/ui/Banner';
 import { StatusDot } from '../components/ui/StatusDot';
+import { PasswordsClosed } from '../components/PasswordsClosed';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 interface ResetPasswordFormData {
   email: string;
@@ -20,6 +22,7 @@ const ResetPasswordPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const only = useIbercivisAccountOnly();
 
   const schema = React.useMemo(
     () =>
@@ -59,6 +62,8 @@ const ResetPasswordPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  if (only) return <PasswordsClosed />;
 
   if (success) {
     return (

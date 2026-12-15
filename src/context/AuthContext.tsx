@@ -2,6 +2,7 @@ import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { User, LoginCredentials } from '../types';
 import { IbercivisAccountCode, IbercivisAccountLinkOffer } from '../services/ibercivisAccount';
 import { apiService } from '../services/api';
+import { ibercivisAccountOnly } from '../services/signInOptions';
 import i18n from '../i18n';
 
 interface AuthState {
@@ -214,12 +215,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // the address, so no second account was created. The API says so under
       // `email`, whatever language its message is in.
       const addressInUse = error.response?.status === 400 && Boolean(error.response?.data?.email);
-      dispatch({
-        type: 'AUTH_FAILURE',
-        payload: addressInUse
-          ? i18n.t('auth:ibercivis.emailInUse')
-          : i18n.t('auth:ibercivis.failed'),
-      });
+      // With only an Ibercivis account taken, that account has no password to
+      // sign in with instead: it was refused because it cannot be linked.
+      let payload = i18n.t('auth:ibercivis.failed');
+      if (addressInUse) {
+        payload = (await ibercivisAccountOnly())
+          ? i18n.t('auth:ibercivis.emailInUseNoPassword', { contact: i18n.t('legal:contactEmail') })
+          : i18n.t('auth:ibercivis.emailInUse');
+      }
+      dispatch({ type: 'AUTH_FAILURE', payload });
       throw error;
     }
   };
