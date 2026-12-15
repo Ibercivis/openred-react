@@ -220,7 +220,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       let payload = i18n.t('auth:ibercivis.failed');
       if (addressInUse) {
         payload = (await ibercivisAccountOnly())
-          ? i18n.t('auth:ibercivis.emailInUseNoPassword', { contact: i18n.t('legal:contactEmail') })
+          ? i18n.t('auth:ibercivis.emailInUseNoPassword', { contact: i18n.t('legal:common.contactEmail') })
           : i18n.t('auth:ibercivis.emailInUse');
       }
       dispatch({ type: 'AUTH_FAILURE', payload });
