@@ -45,3 +45,13 @@ describe.each(pages)('the page for %s', (_, page, path) => {
     expect(document.querySelector('input')).not.toBeNull();
   });
 });
+
+describe.each(pages)('before the API answers, the page for %s', (_, page, path) => {
+  test('shows no form that might be closed', () => {
+    only.mockReturnValue(undefined);
+
+    render(<MemoryRouter initialEntries={[path]}>{page}</MemoryRouter>);
+
+    expect(document.querySelector('input')).toBeNull();
+  });
+});

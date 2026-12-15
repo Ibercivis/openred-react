@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthShell } from './ui/AuthShell';
 import { Banner } from './ui/Banner';
 
-/** In place of a password page, once the API takes only an Ibercivis account. */
+/** Shown in place of a password page while passwords are closed. */
 export const PasswordsClosed: React.FC = () => {
   const { t } = useTranslation(['auth']);
   return (

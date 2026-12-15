@@ -22,7 +22,7 @@ const ResetPasswordPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const only = useIbercivisAccountOnly();
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
 
   const schema = React.useMemo(
     () =>
@@ -63,7 +63,8 @@ const ResetPasswordPage: React.FC = () => {
     }
   };
 
-  if (only) return <PasswordsClosed />;
+  if (ibercivisAccountOnly === undefined) return null;
+  if (ibercivisAccountOnly) return <PasswordsClosed />;
 
   if (success) {
     return (

@@ -185,9 +185,7 @@ asks `GET /dj-rest-auth/sign-in-options/` once per load (`src/services/signInOpt
 the password form, the reset link and the Google button until the answer says they are open.
 `/reset-password` and `/reset-password/confirm` say passwords are over instead of showing a form,
 so a reset mail sent before the switch leads nowhere. The paragraph under the button says an existing
-account is linked rather than signed into with its password. An API that cannot be asked is taken
-to have its own sign-ins open; if it has closed them, it refuses each one with a message the page
-shows.
+account is linked rather than signed into with its password.
 
 The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
 This app no longer has a `register()` anywhere, which is the point: the closure is the web's, and

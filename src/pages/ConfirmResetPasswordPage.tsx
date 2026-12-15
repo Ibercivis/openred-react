@@ -28,7 +28,7 @@ const ConfirmResetPasswordPage: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
   const [validToken, setValidToken] = useState(false);
-  const only = useIbercivisAccountOnly();
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
 
   const uid = searchParams.get('uid');
   const token = searchParams.get('token');
@@ -105,7 +105,8 @@ const ConfirmResetPasswordPage: React.FC = () => {
     }
   };
 
-  if (only) return <PasswordsClosed />;
+  if (ibercivisAccountOnly === undefined) return null;
+  if (ibercivisAccountOnly) return <PasswordsClosed />;
 
   if (!validToken) {
     return (
