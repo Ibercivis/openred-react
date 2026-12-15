@@ -25,12 +25,14 @@ describe.each(pages)('the page for %s', (_, page, path) => {
     render(<MemoryRouter initialEntries={[path]}>{page}</MemoryRouter>);
   }
 
-  test('says passwords are over when only an Ibercivis account is taken', () => {
+  test('says its own sign-in is closed when only an Ibercivis account is taken', () => {
     only.mockReturnValue(true);
 
     show();
 
-    expect(screen.getByText(/no longer uses passwords/i)).toBeInTheDocument();
+    expect(screen.getByText(/no longer has a sign-in of its own/i)).toBeInTheDocument();
+    expect(screen.getByText(/rather not use an Ibercivis account/i))
+      .toHaveTextContent(i18n.t('legal:common.contactEmail'));
     expect(screen.getByRole('link', { name: /back to sign in/i })).toHaveAttribute('href', '/login');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(document.querySelector('input')).toBeNull();
@@ -41,7 +43,7 @@ describe.each(pages)('the page for %s', (_, page, path) => {
 
     show();
 
-    expect(screen.queryByText(/no longer uses passwords/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no longer has a sign-in of its own/i)).not.toBeInTheDocument();
     expect(document.querySelector('input')).not.toBeNull();
   });
 });

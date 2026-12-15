@@ -25,12 +25,12 @@ function show() {
   );
 }
 
-test('says passwords are over and confirms nothing when only an Ibercivis account is taken', () => {
+test('says its own sign-in is closed and confirms nothing when only an Ibercivis account is taken', () => {
   only.mockReturnValue(true);
 
   show();
 
-  expect(screen.getByText(/no longer uses passwords/i)).toBeInTheDocument();
+  expect(screen.getByText(/no longer has a sign-in of its own/i)).toBeInTheDocument();
   expect(verifyEmail).not.toHaveBeenCalled();
 });
 
