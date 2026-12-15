@@ -11,6 +11,8 @@ import { Form, FieldRow, FieldLabel, FieldError, AuthInput, PrimaryButton } from
 import { Banner } from '../components/ui/Banner';
 import { StatusDot } from '../components/ui/StatusDot';
 import { darkTokens as T } from '../theme/tokens';
+import { PasswordsClosed } from '../components/PasswordsClosed';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 interface ConfirmResetPasswordFormData {
   password1: string;
@@ -26,6 +28,7 @@ const ConfirmResetPasswordPage: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
   const [validToken, setValidToken] = useState(false);
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
 
   const uid = searchParams.get('uid');
   const token = searchParams.get('token');
@@ -101,6 +104,9 @@ const ConfirmResetPasswordPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  if (ibercivisAccountOnly === undefined) return null;
+  if (ibercivisAccountOnly) return <PasswordsClosed />;
 
   if (!validToken) {
     return (

@@ -41,6 +41,10 @@ import type { MeasurementFilter } from './measurements';
 export const isTrackProcessingFinished = (status?: string): boolean =>
   status === 'completed' || status === 'failed' || status === 'error';
 
+export interface SignInOptions {
+  ibercivis_account_only: boolean;
+}
+
 export class TrackProcessingTimeoutError extends Error {
   trackId: number;
   lastTrack: Track;
@@ -812,6 +816,12 @@ class ApiService {
       new_password1: newPassword,
       new_password2: newPassword
     });
+    return response.data;
+  }
+
+  /** Which sign-in forms to show. src/services/signInOptions.ts reads it. */
+  async getSignInOptions(): Promise<SignInOptions> {
+    const response = await this.api.get<SignInOptions>('/dj-rest-auth/sign-in-options/');
     return response.data;
   }
 

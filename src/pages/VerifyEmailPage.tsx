@@ -7,6 +7,8 @@ import { AuthShell } from '../components/ui/AuthShell';
 import { Banner } from '../components/ui/Banner';
 import { StatusDot } from '../components/ui/StatusDot';
 import { darkTokens as T } from '../theme/tokens';
+import { PasswordsClosed } from '../components/PasswordsClosed';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 const VerifyEmailPage: React.FC = () => {
   const navigate = useNavigate();
@@ -17,8 +19,11 @@ const VerifyEmailPage: React.FC = () => {
   const [success, setSuccess] = useState(false);
 
   const key = searchParams.get('key');
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
 
   useEffect(() => {
+    // Confirming an address is closed with the setting on: ask nothing.
+    if (ibercivisAccountOnly !== false) return;
     const verifyEmail = async () => {
       if (!key) {
         setError(t('verify.invalidLink'));
@@ -48,7 +53,9 @@ const VerifyEmailPage: React.FC = () => {
       }
     };
     verifyEmail();
-  }, [key, navigate, t]);
+  }, [key, navigate, t, ibercivisAccountOnly]);
+
+  if (ibercivisAccountOnly) return <PasswordsClosed />;
 
   if (loading) {
     return (
