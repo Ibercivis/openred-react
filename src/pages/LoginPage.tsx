@@ -24,7 +24,8 @@ const LoginPage: React.FC = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [ibercivisLoading, setIbercivisLoading] = useState(false);
   // The password form, its reset link and Google, which the API may have closed.
-  const showOwnSignIn = useIbercivisAccountOnly() === false;
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
+  const showOwnSignIn = ibercivisAccountOnly === false;
 
   const ibercivisSignIn = async () => {
     try {
@@ -155,9 +156,11 @@ const LoginPage: React.FC = () => {
           <PrimaryButton loading={ibercivisLoading} onClick={ibercivisSignIn} type="button">
             {t('auth:ibercivis.signIn')}
           </PrimaryButton>
-          <Typography sx={{ mt: 1.25, fontSize: 12, lineHeight: 1.5, color: T.textMid }}>
-            {showOwnSignIn ? t('auth:ibercivis.separateAccount') : t('auth:ibercivis.onlyWayIn')}
-          </Typography>
+          {ibercivisAccountOnly !== undefined && (
+            <Typography sx={{ mt: 1.25, fontSize: 12, lineHeight: 1.5, color: T.textMid }}>
+              {ibercivisAccountOnly ? t('auth:ibercivis.onlyWayIn') : t('auth:ibercivis.separateAccount')}
+            </Typography>
+          )}
           {showOwnSignIn && <AuthDivider>{t('auth:login.orSignInWithPassword')}</AuthDivider>}
         </Box>
       )}

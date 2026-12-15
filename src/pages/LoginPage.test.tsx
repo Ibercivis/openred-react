@@ -62,4 +62,5 @@ test('offers no password form before the API has said which it takes', () => {
 
   expect(screen.getByRole('button', { name: /ibercivis account/i })).toBeInTheDocument();
   expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
+  expect(screen.queryByText(/asked to link the two/i)).not.toBeInTheDocument();
 });
