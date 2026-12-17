@@ -15,7 +15,9 @@
     "save": "Save changes",
     "cancel": "Cancel",
     "updateSuccess": "Profile updated successfully",
-    "updateError": "Failed to update profile"
+    "updateError": "Failed to update profile",
+    "emailAtIbercivis": "Your email address changes in your Ibercivis account. OpenRed copies the new address the next time you sign in.",
+    "changeAtIbercivis": "Change it in your Ibercivis account"
   },
   "account": {
     "ibercivisAccountLabel": "Ibercivis account",

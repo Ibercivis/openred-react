@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import apiService from '../services/api';
+import { useIbercivisAccountOnly, useIbercivisAccountUrl } from '../services/signInOptions';
 import { User } from '../types';
 import { darkTokens as T } from '../theme/tokens';
 import { MONO } from '../theme/theme';
@@ -68,6 +69,10 @@ const ProfilePage: React.FC = () => {
   const { formatNumber, formatDate } = useLocale();
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
+  // With only an Ibercivis account taken, the address changes there, and the API
+  // refuses a new one here.
+  const ibercivisAccountOnly = useIbercivisAccountOnly();
+  const ibercivisAccountUrl = useIbercivisAccountUrl();
   const [loading, setLoading] = useState(false);
   const [userStats, setUserStats] = useState<UserStats | null>(null);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -196,31 +201,59 @@ const ProfilePage: React.FC = () => {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'start' }}>
           {/* IZQUIERDA: edición + cuenta */}
           <Box>
-            <SectionHead>{t('profile:form.sectionTitle')}</SectionHead>
-            <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-              <Typography sx={{ fontSize: 12, color: T.textMid, mb: 0.75 }}>{t('profile:form.emailLabel')}</Typography>
-              <TextField
-                {...register('email')}
-                type="email"
-                fullWidth
-                size="small"
-                error={!!errors.email}
-                helperText={errors.email?.message}
-              />
-              <Box sx={{ display: 'flex', gap: 1.5, mt: 2 }}>
-                <Button type="submit" variant="contained" disabled={loading} sx={{ fontWeight: 600 }}>
-                  {loading ? t('profile:saving') : t('profile:form.save')}
-                </Button>
-                <Button
-                  variant="text"
-                  onClick={() => reset()}
-                  disabled={loading}
-                  sx={{ fontFamily: MONO, fontSize: 12, color: T.textMid }}
-                >
-                  {t('profile:form.cancel')}
-                </Button>
-              </Box>
-            </Box>
+            {ibercivisAccountOnly && (
+              <>
+                <SectionHead>{t('profile:form.emailLabel')}</SectionHead>
+                <Typography sx={{ fontFamily: MONO, fontSize: 13, color: T.text, wordBreak: 'break-word' }}>
+                  {user.email}
+                </Typography>
+                <Typography sx={{ fontSize: 12, color: T.textMid, mt: 1 }}>
+                  {t('profile:form.emailAtIbercivis')}
+                </Typography>
+                {ibercivisAccountUrl && (
+                  <Button
+                    component="a"
+                    href={ibercivisAccountUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outlined"
+                    size="small"
+                    sx={{ mt: 2, fontFamily: MONO, fontSize: 12 }}
+                  >
+                    {t('profile:form.changeAtIbercivis')}
+                  </Button>
+                )}
+              </>
+            )}
+            {ibercivisAccountOnly === false && (
+              <>
+                <SectionHead>{t('profile:form.sectionTitle')}</SectionHead>
+                <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+                  <Typography sx={{ fontSize: 12, color: T.textMid, mb: 0.75 }}>{t('profile:form.emailLabel')}</Typography>
+                  <TextField
+                    {...register('email')}
+                    type="email"
+                    fullWidth
+                    size="small"
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                  />
+                  <Box sx={{ display: 'flex', gap: 1.5, mt: 2 }}>
+                    <Button type="submit" variant="contained" disabled={loading} sx={{ fontWeight: 600 }}>
+                      {loading ? t('profile:saving') : t('profile:form.save')}
+                    </Button>
+                    <Button
+                      variant="text"
+                      onClick={() => reset()}
+                      disabled={loading}
+                      sx={{ fontFamily: MONO, fontSize: 12, color: T.textMid }}
+                    >
+                      {t('profile:form.cancel')}
+                    </Button>
+                  </Box>
+                </Box>
+              </>
+            )}
 
             {/* Cuenta / sesión */}
             <Box sx={{ mt: 5 }}>
