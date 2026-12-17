@@ -43,6 +43,8 @@ export const isTrackProcessingFinished = (status?: string): boolean =>
 
 export interface SignInOptions {
   ibercivis_account_only: boolean;
+  /** The page of the Ibercivis account. An API older than this answer leaves it out. */
+  ibercivis_account_url?: string | null;
 }
 
 export class TrackProcessingTimeoutError extends Error {
