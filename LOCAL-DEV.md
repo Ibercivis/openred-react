@@ -171,8 +171,9 @@ newcomer signs in with an Ibercivis account, which **creates a separate OpenRed 
 of the measurements of any account they already have — the paragraph under the button says so
 before anybody presses it. Where an OpenRed account already holds the address the service sends,
 the API either refuses the arrival, and the page says to use that account's password instead, or
-offers to link that account. Which one depends on `IBERCIVIS_ACCOUNT_LINKING` and `IBERCIVIS_ACCOUNT_ONLY` in the API; its
-`LOCAL-DEV.md` says when each applies. With the offer, the callback page shows
+offers to link that account. The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides which. When
+it is off, the API refuses. When it is on, the API offers the link. The API's `LOCAL-DEV.md` says
+more. With the offer, the callback page shows
 `src/pages/IbercivisAccountLinkStep.tsx` and signs in only if the person accepts. Declining goes
 back to `/login` and posts nothing. The step's text is a placeholder, and
 `IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/services/ibercivisAccount.ts` names its version.
