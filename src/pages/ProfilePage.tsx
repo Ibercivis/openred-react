@@ -69,8 +69,6 @@ const ProfilePage: React.FC = () => {
   const { formatNumber, formatDate } = useLocale();
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
-  // With only an Ibercivis account taken, the address changes there, and the API
-  // refuses a new one here.
   const ibercivisAccountOnly = useIbercivisAccountOnly();
   const ibercivisAccountUrl = useIbercivisAccountUrl();
   const [loading, setLoading] = useState(false);

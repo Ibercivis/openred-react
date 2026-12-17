@@ -3,10 +3,9 @@
  *
  * Whether it takes only an Ibercivis account (`IBERCIVIS_ACCOUNT_ONLY` there).
  * With it on, the API refuses the password form, the password reset pages and
- * the Google button, so this app hides them. The address of the account also
- * changes only in the Ibercivis account then, so the profile page shows it
- * read-only, with a link to the page of the Ibercivis account that the API
- * names.
+ * the Google button, so this app hides them. And the page of the Ibercivis
+ * account (`ibercivis_account_url`), where the address of the account changes
+ * while the setting is on.
  *
  * Asked once per page load. An API that cannot be asked is taken to have its
  * own sign-ins open and to name no page, as before this existed, and is asked
