@@ -15,7 +15,7 @@
 import { useEffect, useState } from 'react';
 import apiService, { SignInOptions } from './api';
 
-const AS_BEFORE: SignInOptions = { ibercivis_account_only: false, ibercivis_account_url: null };
+const WHEN_UNANSWERED: SignInOptions = { ibercivis_account_only: false, ibercivis_account_url: null };
 
 let asked: Promise<SignInOptions> | null = null;
 
@@ -23,7 +23,7 @@ function signInOptions(): Promise<SignInOptions> {
   if (!asked) {
     asked = apiService.getSignInOptions().catch(() => {
       asked = null;
-      return AS_BEFORE;
+      return WHEN_UNANSWERED;
     });
   }
   return asked;
