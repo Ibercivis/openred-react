@@ -60,11 +60,24 @@ test('with only an Ibercivis account taken, shows the address read-only and wher
 
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /save/i })).not.toBeInTheDocument();
-  expect(screen.getAllByText('rosa@openred.invalid').length).toBeGreaterThan(0);
+  // The header, and the read-only address under "Email".
+  expect(screen.getAllByText('rosa@openred.invalid')).toHaveLength(2);
   const link = screen.getByRole('link', { name: /ibercivis account/i });
   expect(link).toHaveAttribute('href', ACCOUNT_PAGE);
   expect(link).toHaveAttribute('target', '_blank');
   expect(screen.getByText(/next time you sign in/i)).toBeInTheDocument();
+});
+
+test('with only an Ibercivis account taken and no page named, shows the address and no link', () => {
+  only.mockReturnValue(true);
+  accountPage.mockReturnValue(null);
+
+  showProfilePage();
+
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.getAllByText('rosa@openred.invalid')).toHaveLength(2);
+  expect(screen.getByText(/next time you sign in/i)).toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 
 test("with the API's own sign-ins open, the address can be edited as before", () => {
@@ -73,6 +86,8 @@ test("with the API's own sign-ins open, the address can be edited as before", ()
   showProfilePage();
 
   expect(screen.getByRole('textbox')).toHaveValue('rosa@openred.invalid');
+  // The header only: the value of the field is not text.
+  expect(screen.getAllByText('rosa@openred.invalid')).toHaveLength(1);
   expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: /ibercivis account/i })).not.toBeInTheDocument();
 });
