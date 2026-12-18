@@ -187,7 +187,9 @@ the password form, the reset link and the Google button until the answer says th
 `/reset-password` and `/reset-password/confirm` say passwords are over instead of showing a form,
 so a reset mail sent before the switch leads nowhere. `/verify-email` says the same instead of
 confirming the address, for a confirmation mail sent before the switch. The paragraph under the button says an existing
-account is linked rather than signed into with its password.
+account is linked rather than signed into with its password. `/profile` shows the address as text
+instead of a form, with a link to the page of the Ibercivis account, which the same answer names in
+`ibercivis_account_url`. The address changes there, and the API copies it at the next sign-in.
 
 The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
 This app no longer has a `register()` anywhere, which is the point: the closure is the web's, and
