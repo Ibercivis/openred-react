@@ -16,7 +16,7 @@
     "cancel": "Cancelar",
     "updateSuccess": "Perfil actualizado correctamente",
     "updateError": "Error al actualizar el perfil",
-    "emailAtIbercivis": "Tu correo electrónico se cambia en tu cuenta Ibercivis. OpenRed copia la nueva dirección la próxima vez que inicias sesión.",
+    "emailAtIbercivis": "Tu correo electrónico se cambia en tu cuenta Ibercivis. OpenRed copia la nueva dirección la próxima vez que inicies sesión.",
     "changeAtIbercivis": "Cambiarlo en tu cuenta Ibercivis"
   },
   "account": {
