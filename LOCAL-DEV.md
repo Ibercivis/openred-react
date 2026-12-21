@@ -205,10 +205,13 @@ administrator.
 
 Verified against the seeded dataset: the statistics screens, the histogram, the H3 heatmap, tracks
 and their spectra, devices, device models, stations (including the offline one), the PDF reports, and
-sign-in with an email and a password. Signing in with an Ibercivis account is not exercised here:
-the local API is not configured for the sign-in service. The API's half of it is covered by
-OpenRed's own tests, under `users/`. This app's half, and the absence of any sign-up, are checked by
-hand on the test deployment the sign-in service runs, not on `staging.open-red.es`.
+sign-in with an email and a password. The API's half of signing in with an Ibercivis account is
+covered by OpenRed's own tests, under `users/`. This app's half, and the absence of any sign-up, are
+checked by the Ibercivis sign-in checks in
+[`Ibercivis/OpenRed`](https://github.com/Ibercivis/OpenRed). That repository's workflow checks out
+this branch, `federation`, beside the API, so a pull request here does not run them. Its
+`LOCAL-DEV.md` says how to sign in with an Ibercivis account on this machine, and what the checks
+find on these pages.
 
 Three things do not, and none of them is caused by the dataset:
 
