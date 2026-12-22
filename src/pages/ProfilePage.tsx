@@ -258,10 +258,12 @@ const ProfilePage: React.FC = () => {
               <SectionHead>{t('profile:account.sectionTitle')}</SectionHead>
               {user.ibercivis_account_id && (
                 <Box sx={{ py: 1, borderBottom: `1px dashed ${T.hairline}` }}>
-                  <Typography sx={{ fontSize: 13, color: T.textMid }}>
+                  <Typography id="ibercivis-account-label" sx={{ fontSize: 13, color: T.textMid }}>
                     {t('profile:account.ibercivisAccountLabel')}
                   </Typography>
                   <Typography
+                    role="group"
+                    aria-labelledby="ibercivis-account-label"
                     sx={{ fontFamily: MONO, fontSize: 11, color: T.text, mt: 0.25, wordBreak: 'break-all' }}
                   >
                     {user.ibercivis_account_id}

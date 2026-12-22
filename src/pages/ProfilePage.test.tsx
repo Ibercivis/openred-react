@@ -92,6 +92,14 @@ test("with the API's own sign-ins open, the address can be edited as before", ()
   expect(screen.queryByRole('link', { name: /ibercivis account/i })).not.toBeInTheDocument();
 });
 
+test('names the Ibercivis account by its label, as a screen reader reads it', () => {
+  only.mockReturnValue(false);
+
+  showProfilePage();
+
+  expect(screen.getByRole('group', { name: 'Ibercivis account' })).toHaveTextContent(/^an-ibercivis-account$/);
+});
+
 test('before the API answers, shows no form that might be closed', () => {
   only.mockReturnValue(undefined);
   accountPage.mockReturnValue(undefined);
