@@ -12,13 +12,19 @@ export const Form: React.FC<{ onSubmit?: React.FormEventHandler; children: React
   </Box>
 );
 
+// The id that ties the label of a row to its input.
+const FieldId = React.createContext<string | undefined>(undefined);
+
 export const FieldRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>{children}</Box>
+  <FieldId.Provider value={React.useId()}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>{children}</Box>
+  </FieldId.Provider>
 );
 
 export const FieldLabel: React.FC<{ required?: boolean; children: React.ReactNode }> = ({ required, children }) => (
   <Typography
     component="label"
+    htmlFor={React.useContext(FieldId)}
     sx={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.textDim }}
   >
     {children}
@@ -37,6 +43,7 @@ export const FieldError: React.FC<{ children: React.ReactNode }> = ({ children }
 // Input outlined del SDD (label va aparte con <FieldLabel>). Reenvía ref a RHF vía inputRef.
 export const AuthInput = React.forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => (
   <TextField
+    id={React.useContext(FieldId)}
     {...props}
     inputRef={ref}
     fullWidth
