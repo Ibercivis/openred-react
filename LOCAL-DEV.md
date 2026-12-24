@@ -27,7 +27,7 @@ a local address. The pre-existing SDGSAT tile proxy in the same file is untouche
 | | read by | matters during | unset |
 |---|---|---|---|
 | `OPENRED_API_PROXY` | `src/setupProxy.js` | `npm start` | `http://localhost:8020` |
-| `REACT_APP_API_URL` | `src/config/api.ts` | `npm run build` | `https://api.open-red.es` |
+| `REACT_APP_API_URL` | `src/config/api.ts` | `npm run build`, `npm test` | `https://api.open-red.es` |
 
 `REACT_APP_API_URL` used to be read by nothing at all. It sat in `.env.example`, in the README and
 in `CORS_SOLUTION.md` looking like the way to point the app at another API, while `src/services/api.ts`
@@ -102,9 +102,12 @@ One caveat: `npm ci` deletes `node_modules`, and it fails with `ENOTEMPTY` on
 
 ### Tests
 
-`CI=true npm test -- --watchAll=false` runs them. The `jest` block in `package.json` is what lets
-them load at all: the Jest inside `react-scripts` 5 reads a package's `main` and ignores its
-`exports`, and three dependencies need something else.
+`CI=true npm test -- --watchAll=false` runs them. `.github/workflows/tests.yml` runs them on every
+pull request into `federation`, with Node 24 and after `npm ci`. They do not need the API. A request
+that a test does not fake goes to the address in `.env.test`, and that file says why.
+
+The `jest` block in `package.json` is what lets them load at all: the Jest inside `react-scripts` 5
+reads a package's `main` and ignores its `exports`, and three dependencies need something else.
 
 - `axios` 1.x points `main` at an ES module; the mapping sends Jest to its CommonJS build.
 - `react-router-dom` 7.7.0 names a `main`, `dist/main.js`, that is not in the package; the mapping
