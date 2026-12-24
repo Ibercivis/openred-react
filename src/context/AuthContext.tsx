@@ -93,7 +93,12 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [state, dispatch] = useReducer(authReducer, initialState);
+  // A stored sign-in is checked with the API after the first render. Until then
+  // the state is "loading", so a reload of /profile does not go to /login.
+  const [state, dispatch] = useReducer(authReducer, initialState, (initial) => ({
+    ...initial,
+    loading: apiService.isAuthenticated(),
+  }));
 
   // Check if user is authenticated on app load
   useEffect(() => {
