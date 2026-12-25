@@ -109,17 +109,25 @@ test('a sign-in finishes only once', async () => {
   await expect(tab.finishIbercivisAccountSignIn(callback(state))).rejects.toThrow();
 });
 
-test('a sign-in started more than an hour ago does not finish', async () => {
+test('a sign-in finishes after the person leaves the password page open for hours', async () => {
   const state = await startInATab();
-  minutesPass(61);
+  minutesPass(8 * 60);
 
-  await expect(openTab().finishIbercivisAccountSignIn(callback(state))).rejects.toThrow();
+  await expect(openTab().finishIbercivisAccountSignIn(callback(state))).resolves.toHaveProperty('code', 'a-code');
 });
 
-test('starting a sign-in deletes the ones nobody finished in an hour', async () => {
+test('a sign-in started more than a day ago does not finish', async () => {
+  const state = await startInATab();
+  minutesPass(25 * 60);
+  const tab = openTab();
+
+  await expect(tab.finishIbercivisAccountSignIn(callback(state))).rejects.toBeInstanceOf(tab.NoPendingSignIn);
+});
+
+test('starting a sign-in deletes the ones nobody finished in a day', async () => {
   localStorage.setItem('access_token', 'kept');
   const abandoned = await startInATab();
-  minutesPass(61);
+  minutesPass(25 * 60);
 
   const state = await startInATab();
 
@@ -128,3 +136,15 @@ test('starting a sign-in deletes the ones nobody finished in an hour', async () 
   expect(keys).toContain(state);
   expect(keys).toContain('access_token');
 });
+
+test.each(['{not json', 'null', '{"startedAt":"not a time"}'])(
+  'an entry that cannot be read (%s) is deleted, and does not stop a new sign-in',
+  async (entry) => {
+    localStorage.setItem('ibercivis-account.pending.damaged', entry);
+
+    const state = await startInATab();
+
+    expect(localStorage.getItem('ibercivis-account.pending.damaged')).toBeNull();
+    await expect(openTab().finishIbercivisAccountSignIn(callback(state))).resolves.toHaveProperty('code', 'a-code');
+  },
+);

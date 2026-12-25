@@ -39,6 +39,16 @@ test('a page that can no longer finish the sign-in says so', async () => {
   showCallback();
 
   expect(await screen.findByText(/can no longer finish.*sign in again/i)).toBeInTheDocument();
+  expect(screen.queryByText('Could not sign in')).not.toBeInTheDocument();
+});
+
+test('a sign-in that failed says so', async () => {
+  (finishIbercivisAccountSignIn as jest.Mock).mockRejectedValue(new Error('access_denied'));
+
+  showCallback();
+
+  expect(await screen.findByText('Could not sign in')).toBeInTheDocument();
+  expect(screen.getByText(/did not work/i)).toBeInTheDocument();
 });
 
 describe('an arrival at an address an account here already holds', () => {

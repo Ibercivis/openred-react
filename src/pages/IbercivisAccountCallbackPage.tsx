@@ -78,9 +78,14 @@ const IbercivisAccountCallbackPage: React.FC = () => {
           onAccept={accept}
           onDecline={() => navigate('/login', { replace: true })}
         />
-      ) : failure ? (
+      ) : failure === 'noPendingSignIn' ? (
+        // Not an error: the person usually finished in another tab.
+        <Banner variant="info" title={t('auth:ibercivis.noPendingSignInTitle')}>
+          {t('auth:ibercivis.noPendingSignIn')}
+        </Banner>
+      ) : failure === 'failed' ? (
         <Banner variant="danger" title={t('auth:ibercivis.errorTitle')}>
-          {(failure === 'failed' && error) || t(`auth:ibercivis.${failure}`)}
+          {error || t('auth:ibercivis.failed')}
         </Banner>
       ) : (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
