@@ -109,6 +109,18 @@ test('a sign-in finishes only once', async () => {
   await expect(tab.finishIbercivisAccountSignIn(callback(state))).rejects.toThrow();
 });
 
+test('an answer from another service is refused', async () => {
+  const state = await startInATab();
+  const tab = openTab();
+  const answer = callback(state);
+  answer.searchParams.set('iss', 'http://another-service.invalid/realms/citsci');
+
+  const refusal = await tab.finishIbercivisAccountSignIn(answer).catch((error: unknown) => error);
+
+  expect(refusal).toBeInstanceOf(Error);
+  expect(refusal).not.toBeInstanceOf(tab.NoPendingSignIn);
+});
+
 test('a sign-in finishes after the person leaves the password page open for hours', async () => {
   const state = await startInATab();
   minutesPass(8 * 60);

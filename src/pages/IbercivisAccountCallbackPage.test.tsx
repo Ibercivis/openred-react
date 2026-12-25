@@ -40,6 +40,8 @@ test('a page that can no longer finish the sign-in says so', async () => {
 
   expect(await screen.findByText(/can no longer finish.*sign in again/i)).toBeInTheDocument();
   expect(screen.queryByText('Could not sign in')).not.toBeInTheDocument();
+  // The colour of an information message. An error is red.
+  expect(screen.getByText('This page has expired')).toHaveStyle({ color: '#1fc5c8' });
 });
 
 test('a sign-in that failed says so', async () => {
