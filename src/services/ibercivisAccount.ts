@@ -25,11 +25,28 @@ export const IBERCIVIS_ACCOUNT_CALLBACK_PATH = '/auth/ibercivis/callback';
 /** The service grants this client these scopes and refuses a request for any other. */
 const SCOPE = 'openid email';
 
-const PENDING_KEY = 'ibercivis-account.pending';
+/**
+ * Each started sign-in has its own `localStorage` entry, named by its `state`. The link in
+ * the confirmation email opens a new tab, and `sessionStorage` would be empty there.
+ */
+const PENDING_PREFIX = 'ibercivis-account.pending.';
+
+/**
+ * The service sets no total limit: a person can leave its password page open for hours, and
+ * still come back with a valid code. After a day, a sign-in counts as abandoned.
+ */
+const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * This page has no sign-in to finish: another tab finished it, the person reloaded the page,
+ * or the record expired.
+ */
+export class NoPendingSignIn extends Error {}
 
 interface Pending {
   codeVerifier: string;
   state: string;
+  startedAt: number;
 }
 
 /**
@@ -60,6 +77,22 @@ function redirectUri(): string {
   return `${window.location.origin}${IBERCIVIS_ACCOUNT_CALLBACK_PATH}`;
 }
 
+/** False too for an entry that cannot be read, which would otherwise stop every later sign-in. */
+function canStillFinish(entry: string | null): boolean {
+  try {
+    const { startedAt } = JSON.parse(entry ?? 'null') as Pending;
+    return Date.now() - startedAt <= PENDING_MAX_AGE_MS;
+  } catch {
+    return false;
+  }
+}
+
+function deleteExpiredSignIns(): void {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith(PENDING_PREFIX) && !canStillFinish(localStorage.getItem(key))) localStorage.removeItem(key);
+  }
+}
+
 async function discover(): Promise<oauth.AuthorizationServer> {
   if (!issuer) throw new Error('The Ibercivis account is not configured');
   const issuerUrl = new URL(issuer);
@@ -78,8 +111,10 @@ export async function startIbercivisAccountSignIn(): Promise<void> {
   const pending: Pending = {
     codeVerifier: oauth.generateRandomCodeVerifier(),
     state: oauth.generateRandomState(),
+    startedAt: Date.now(),
   };
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  deleteExpiredSignIns();
+  localStorage.setItem(PENDING_PREFIX + pending.state, JSON.stringify(pending));
 
   const url = new URL(as.authorization_endpoint);
   url.searchParams.set('client_id', clientId!);
@@ -95,14 +130,19 @@ export async function startIbercivisAccountSignIn(): Promise<void> {
 /**
  * Checks the answer the service sent back to the callback page -- the `state`
  * this browser kept, and the `iss` the service names itself with -- and yields
- * the code. Throws when the person declined, when nothing was started here, or
- * when the answer is not the one asked for. Usable once: the verifier is gone
- * afterwards.
+ * the code. Throws `NoPendingSignIn` when this page has no sign-in to finish,
+ * and another error when the person declined or when the answer is not the one
+ * asked for. Usable once: the verifier is gone afterwards.
  */
 export async function finishIbercivisAccountSignIn(callbackUrl: URL): Promise<IbercivisAccountCode> {
-  const stored = sessionStorage.getItem(PENDING_KEY);
-  sessionStorage.removeItem(PENDING_KEY);
-  if (!stored) throw new Error('No Ibercivis sign-in was started in this browser tab');
+  deleteExpiredSignIns();
+  // When another tab finishes the sign-in, the service sends this answer to the tab that
+  // waited. The entry stays, because the other tab may not have read it yet.
+  if (callbackUrl.searchParams.get('error_description') === 'authentication_expired') throw new NoPendingSignIn();
+  const key = PENDING_PREFIX + callbackUrl.searchParams.get('state');
+  const stored = localStorage.getItem(key);
+  localStorage.removeItem(key);
+  if (!stored) throw new NoPendingSignIn();
   const pending: Pending = JSON.parse(stored);
 
   const as = await discover();

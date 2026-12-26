@@ -3,7 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
-import { finishIbercivisAccountSignIn, IbercivisAccountLinkOffer } from '../services/ibercivisAccount';
+import {
+  finishIbercivisAccountSignIn,
+  IbercivisAccountLinkOffer,
+  NoPendingSignIn,
+} from '../services/ibercivisAccount';
 import { IbercivisAccountLinkStep } from './IbercivisAccountLinkStep';
 import { AuthShell } from '../components/ui/AuthShell';
 import { Banner } from '../components/ui/Banner';
@@ -25,7 +29,7 @@ const IbercivisAccountCallbackPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(['auth']);
   const { loginWithIbercivis, acceptIbercivisLink, error } = useAuth();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'noPendingSignIn' | 'failed' | null>(null);
   const [offer, setOffer] = useState<IbercivisAccountLinkOffer | null>(null);
   const [linking, setLinking] = useState(false);
   // The code and its verifier are good once, and StrictMode runs effects twice.
@@ -40,8 +44,8 @@ const IbercivisAccountCallbackPage: React.FC = () => {
         const linkOffer = await loginWithIbercivis(code);
         if (linkOffer) setOffer(linkOffer);
         else navigate('/', { replace: true });
-      } catch {
-        setFailed(true);
+      } catch (reason) {
+        setFailure(reason instanceof NoPendingSignIn ? 'noPendingSignIn' : 'failed');
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +59,7 @@ const IbercivisAccountCallbackPage: React.FC = () => {
       navigate('/', { replace: true });
     } catch {
       setOffer(null);
-      setFailed(true);
+      setFailure('failed');
     } finally {
       setLinking(false);
     }
@@ -74,7 +78,12 @@ const IbercivisAccountCallbackPage: React.FC = () => {
           onAccept={accept}
           onDecline={() => navigate('/login', { replace: true })}
         />
-      ) : failed ? (
+      ) : failure === 'noPendingSignIn' ? (
+        // Not an error: the person usually finished in another tab.
+        <Banner variant="info" title={t('auth:ibercivis.noPendingSignInTitle')}>
+          {t('auth:ibercivis.noPendingSignIn')}
+        </Banner>
+      ) : failure === 'failed' ? (
         <Banner variant="danger" title={t('auth:ibercivis.errorTitle')}>
           {error || t('auth:ibercivis.failed')}
         </Banner>
