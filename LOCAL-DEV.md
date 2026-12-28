@@ -147,9 +147,9 @@ If you ever see that error again, you are pointing at an API that does not have 
 
 The Ibercivis citizen science sites share one sign-in service, reached over OpenID Connect; why,
 and the service itself, live in
-[`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation). Here it is a
-second way in on `/login`, next to the email and password, and it is off unless both of these are
-set:
+[`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation). The button is on
+`/login`. "When `/login` shows the button" below says when. This app never shows it unless both of
+these are set:
 
 | Variable | |
 |---|---|
@@ -169,8 +169,9 @@ TypeScript it does not ship, and `react-scripts` reads source maps from `node_mo
 succeeds and the bundle is fine; there is nothing to fix here.
 
 **Creating accounts here is over.** `/login` no longer offers a sign-up form, `/register` leads to
-`/login`, and the navbar, the landing page and the confirmation screens no longer invite one. A
-newcomer signs in with an Ibercivis account, which **creates a separate OpenRed account** with none
+`/login`, and the navbar, the landing page and the confirmation screens no longer invite one. So
+while `/login` hides the Ibercivis button, this app gives a newcomer no way to get an account. A
+newcomer who signs in with an Ibercivis account **gets a separate OpenRed account** with none
 of the measurements of any account they already have — the paragraph under the button says so
 before anybody presses it. Where an OpenRed account already holds the address the service sends,
 the API either refuses the arrival, and the page says to use that account's password instead, or
@@ -184,15 +185,33 @@ back to `/login` and posts nothing. The step's text is a placeholder, and
 `CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
 step's tests.
 
-**With `IBERCIVIS_ACCOUNT_ONLY` on in the API, `/login` offers only the Ibercivis button.** The page
-asks `GET /dj-rest-auth/sign-in-options/` once per load (`src/services/signInOptions.ts`), and hides
-the password form, the reset link and the Google button until the answer says they are open.
-`/reset-password` and `/reset-password/confirm` say passwords are over instead of showing a form,
-so a reset mail sent before the switch leads nowhere. `/verify-email` says the same instead of
-confirming the address, for a confirmation mail sent before the switch. The paragraph under the button says an existing
-account is linked rather than signed into with its password. `/profile` shows the address as text
-instead of a form, with a link to the page of the Ibercivis account, which the same answer names in
-`ibercivis_account_url`. The address changes there, and the API copies it at the next sign-in.
+### When `/login` shows the button
+
+The page asks the API `GET /dj-rest-auth/sign-in-options/` once per load
+(`src/services/signInOptions.ts`). The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides the
+answer, so turning it on or off needs no new build of this app.
+
+| The API's answer | `/login` | `/login?ibercivis` |
+|---|---|---|
+| None yet | Neither the button nor the password form | The same |
+| `IBERCIVIS_ACCOUNT_ONLY` is off, or the API cannot be asked | Email and password, and Google | The same, and the Ibercivis button |
+| `IBERCIVIS_ACCOUNT_ONLY` is on | Only the Ibercivis button | The same |
+
+**`/login?ibercivis` is for the people who test the Ibercivis sign-in while the setting is off**, in
+production too. No page links to it, and it protects nothing: the sign-in service decides who can
+sign in. The Ibercivis sign-in checks open the same address.
+
+### What else changes with the setting on
+
+**Passwords are over.** `/reset-password` and `/reset-password/confirm` say so
+instead of showing a form, so a reset mail sent before the switch leads nowhere. `/verify-email`
+says the same instead of confirming the address, for a confirmation mail sent before the switch.
+The paragraph under the button says an existing account is linked rather than signed into with its
+password. `/profile` shows the address as text instead of a form, with a link to the page of the
+Ibercivis account, which the same answer names in `ibercivis_account_url`. The address changes
+there, and the API copies it at the next sign-in.
+
+### What is left of registration
 
 The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
 This app no longer has a `register()` anywhere, which is the point: the closure is the web's, and

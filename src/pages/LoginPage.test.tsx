@@ -26,11 +26,11 @@ beforeEach(() => {
   mockAccount.enabled = true;
 });
 
-function showLoginPage() {
+function showLoginPage(address = '/login') {
   render(
     <GoogleOAuthProvider clientId="a-google-client">
       <AuthProvider>
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={[address]}>
           <LoginPage />
         </MemoryRouter>
       </AuthProvider>
@@ -50,25 +50,34 @@ test('with only an Ibercivis account taken, offers nothing else', () => {
   expect(screen.getByText(/asked to link the two/i)).toBeInTheDocument();
 });
 
-test("with the API's own sign-ins open, offers each of them", () => {
+test("with the API's own sign-ins open, offers each of them and no Ibercivis account", () => {
   only.mockReturnValue(false);
 
   showLoginPage();
 
-  expect(screen.getByRole('button', { name: /ibercivis account/i })).toBeInTheDocument();
   expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /forgot/i })).toHaveAttribute('href', '/reset-password');
   expect(screen.getByRole('button', { name: /google/i })).toBeInTheDocument();
+  expect(screen.queryByText(/ibercivis/i)).not.toBeInTheDocument();
 });
 
-test('offers no password form before the API has said which it takes', () => {
-  only.mockReturnValue(undefined);
+test("with the API's own sign-ins open, /login?ibercivis offers an Ibercivis account beside them", () => {
+  only.mockReturnValue(false);
 
-  showLoginPage();
+  showLoginPage('/login?ibercivis');
 
   expect(screen.getByRole('button', { name: /ibercivis account/i })).toBeInTheDocument();
+  expect(screen.getByText(/separate OpenRed account/i)).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument();
+});
+
+test.each(['/login', '/login?ibercivis'])('at %s, offers nothing before the API has said which it takes', (address) => {
+  only.mockReturnValue(undefined);
+
+  showLoginPage(address);
+
+  expect(screen.queryByText(/ibercivis/i)).not.toBeInTheDocument();
   expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
-  expect(screen.queryByText(/asked to link the two/i)).not.toBeInTheDocument();
 });
 
 test('says signing in is unavailable when this build cannot offer an Ibercivis account', () => {

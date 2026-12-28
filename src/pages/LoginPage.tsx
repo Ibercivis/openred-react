@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { LoginCredentials } from '../types';
@@ -26,6 +26,10 @@ const LoginPage: React.FC = () => {
   // The password form, its reset link and Google, which the API may have closed.
   const ibercivisAccountOnly = useIbercivisAccountOnly();
   const showOwnSignIn = ibercivisAccountOnly === false;
+  // `/login?ibercivis` shows the Ibercivis button beside the password form. LOCAL-DEV.md says who uses it.
+  const [searchParams] = useSearchParams();
+  const showIbercivisSignIn =
+    ibercivisAccountEnabled && (ibercivisAccountOnly || (showOwnSignIn && searchParams.has('ibercivis')));
 
   const ibercivisSignIn = async () => {
     try {
@@ -157,16 +161,14 @@ const LoginPage: React.FC = () => {
         </Banner>
       )}
 
-      {ibercivisAccountEnabled && (
+      {showIbercivisSignIn && (
         <Box sx={{ mb: 3 }}>
           <PrimaryButton loading={ibercivisLoading} onClick={ibercivisSignIn} type="button">
             {t('auth:ibercivis.signIn')}
           </PrimaryButton>
-          {ibercivisAccountOnly !== undefined && (
-            <Typography sx={{ mt: 1.25, fontSize: 12, lineHeight: 1.5, color: T.textMid }}>
-              {ibercivisAccountOnly ? t('auth:ibercivis.onlyWayIn') : t('auth:ibercivis.separateAccount')}
-            </Typography>
-          )}
+          <Typography sx={{ mt: 1.25, fontSize: 12, lineHeight: 1.5, color: T.textMid }}>
+            {ibercivisAccountOnly ? t('auth:ibercivis.onlyWayIn') : t('auth:ibercivis.separateAccount')}
+          </Typography>
           {showOwnSignIn && <AuthDivider>{t('auth:login.orSignInWithPassword')}</AuthDivider>}
         </Box>
       )}
