@@ -82,3 +82,28 @@ test('an acceptance the API refuses asks to sign in again', async () => {
   await waitFor(() => expect(screen.getByText(/could not confirm.*account was created.*sign in again/i)).toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'Create my account' })).not.toBeInTheDocument();
 });
+
+test('an address an account here holds is asked about linking, and accepting posts the link ticket', async () => {
+  (finishIbercivisAccountSignIn as jest.Mock).mockResolvedValue({ code: 'abc', code_verifier: 'v' });
+  request = jest.spyOn(Axios.prototype, 'request').mockImplementation(async ({ url }: any) =>
+    url === SIGN_IN
+      ? { status: 202, data: { link_ticket: 'a-link-ticket', email: 'veteran@openred.invalid' } }
+      : { status: 200, data: { key: 'a-token' } },
+  );
+  render(
+    <AuthProvider>
+      <MemoryRouter>
+        <IbercivisAccountCallbackPage />
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Link my account' }));
+
+  await waitFor(() =>
+    expect(posted('/dj-rest-auth/ibercivis/link/').map(({ data }) => data)).toEqual([
+      { link_ticket: 'a-link-ticket', wording: '2026-12-placeholder' },
+    ]),
+  );
+  expect(posted(NEW_ACCOUNT)).toHaveLength(0);
+});
