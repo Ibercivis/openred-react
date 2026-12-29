@@ -195,7 +195,7 @@ answer, so turning it on or off needs no new build of this app.
 | `IBERCIVIS_ACCOUNT_ONLY` is on | Only the Ibercivis button | The same | Leads to `/login` |
 
 The links to `/register` in the navbar, on the landing page and on `/login` show only while
-`/register` shows the form.
+`/register` shows the form. The navbar shows its link only on a wide screen.
 
 **`/login?ibercivis` is for the people who test the Ibercivis sign-in while the setting is off**, in
 production too. No page links to it, and it protects nothing: the sign-in service decides who can

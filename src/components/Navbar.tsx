@@ -271,7 +271,12 @@ const Navbar: React.FC = () => {
                 {t('nav.login')}
               </Button>
               {showSignUp && (
-                <Button variant="outlined" onClick={() => navigate('/register')} sx={{ fontSize: 13 }}>
+                // No room for it on a phone, where /login links to the sign-up form.
+                <Button
+                  variant="outlined"
+                  onClick={() => navigate('/register')}
+                  sx={{ fontSize: 13, display: { xs: 'none', md: 'inline-flex' } }}
+                >
                   {t('nav.register')}
                 </Button>
               )}
