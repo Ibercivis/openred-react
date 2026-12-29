@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import { darkTokens as T } from '../theme/tokens';
 import { MONO } from '../theme/theme';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 // Nav principal -> solo rutas reales existentes
 const NAV_ITEMS = [
@@ -41,6 +42,7 @@ const Navbar: React.FC = () => {
   const location = useLocation();
   const { t } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
+  const showSignUp = useIbercivisAccountOnly() === false;
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [infoAnchorEl, setInfoAnchorEl] = React.useState<null | HTMLElement>(null);
 
@@ -261,9 +263,18 @@ const Navbar: React.FC = () => {
             </>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Button variant="outlined" onClick={() => navigate('/login')} sx={{ fontSize: 13 }}>
+              <Button
+                variant={showSignUp ? 'text' : 'outlined'}
+                onClick={() => navigate('/login')}
+                sx={{ fontSize: 13, color: showSignUp ? T.textMid : undefined }}
+              >
                 {t('nav.login')}
               </Button>
+              {showSignUp && (
+                <Button variant="outlined" onClick={() => navigate('/register')} sx={{ fontSize: 13 }}>
+                  {t('nav.register')}
+                </Button>
+              )}
             </Box>
           )}
           </>

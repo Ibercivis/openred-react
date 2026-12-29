@@ -23,7 +23,7 @@ const LoginPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [ibercivisLoading, setIbercivisLoading] = useState(false);
-  // The password form, its reset link and Google, which the API may have closed.
+  // The password form, its reset link, Google and the link to the sign-up form, which the API may have closed.
   const ibercivisAccountOnly = useIbercivisAccountOnly();
   const showOwnSignIn = ibercivisAccountOnly === false;
   // `/login?ibercivis` shows the Ibercivis button beside the password form. LOCAL-DEV.md says who uses it.
@@ -146,6 +146,7 @@ const LoginPage: React.FC = () => {
       kicker={t('auth:login.kicker')}
       title={t('auth:login.title')}
       subtitle={t('auth:login.subtitle')}
+      footer={showOwnSignIn && <>{t('auth:login.noAccountFooter')} <Link to="/register">{t('auth:login.signUpHere')}</Link></>}
     >
       {(error || submitError) && (
         <Box sx={{ mb: 2 }}>

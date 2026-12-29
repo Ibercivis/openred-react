@@ -23,6 +23,7 @@ import {
   MapPoint,
   AuthTokens,
   LoginCredentials,
+  RegisterData,
   ApiResponse,
   DeviceFormData,
   RadiationSpectrumMarker
@@ -226,9 +227,10 @@ class ApiService {
     return response.data;
   }
 
-  // There is no register() here, deliberately: no account is created from this
-  // app any more. POST /dj-rest-auth/registration/ stays open for the Flutter
-  // client, which calls it itself. LOCAL-DEV.md has the reasoning.
+  /** Creates an account. It signs nobody in: the person confirms the address first. */
+  async register(userData: RegisterData): Promise<void> {
+    await this.api.post('/dj-rest-auth/registration/', userData);
+  }
 
   /** Deletes the token on the server. After an Ibercivis sign-in, answers with
    *  the Ibercivis sign-out to visit. */
