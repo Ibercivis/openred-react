@@ -59,6 +59,7 @@ test('accepting sends the ticket with the version of the text, and signs in', as
   fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
 
   expect(await screen.findByText('the map')).toBeInTheDocument();
+  expect(localStorage.getItem('access_token')).toBe('a-token');
   expect(posted(NEW_ACCOUNT).map(({ data }) => data)).toEqual([
     { new_account_ticket: 'a-ticket', wording: '2026-12-new-account-placeholder' },
   ]);
