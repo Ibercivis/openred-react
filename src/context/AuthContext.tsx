@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { User, LoginCredentials } from '../types';
-import { IbercivisAccountCode, IbercivisAccountLinkOffer } from '../services/ibercivisAccount';
+import { IbercivisAccountCode, IbercivisAccountOffer, isNewAccountOffer } from '../services/ibercivisAccount';
 import { apiService } from '../services/api';
 import { ibercivisAccountOnly } from '../services/signInOptions';
 import i18n from '../i18n';
@@ -15,9 +15,9 @@ interface AuthState {
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   loginWithGoogle: (accessToken: string) => Promise<void>;
-  /** Resolves to an offer, and signs nobody in, when an OpenRed account already holds the address. */
-  loginWithIbercivis: (code: IbercivisAccountCode) => Promise<IbercivisAccountLinkOffer | null>;
-  acceptIbercivisLink: (offer: IbercivisAccountLinkOffer) => Promise<void>;
+  /** Resolves to an offer, and signs nobody in, when the API asks before it links or creates an account. */
+  loginWithIbercivis: (code: IbercivisAccountCode) => Promise<IbercivisAccountOffer | null>;
+  acceptIbercivisOffer: (offer: IbercivisAccountOffer) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
   clearError: () => void;
@@ -203,12 +203,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const loginWithIbercivis = async (code: IbercivisAccountCode): Promise<IbercivisAccountLinkOffer | null> => {
+  const loginWithIbercivis = async (code: IbercivisAccountCode): Promise<IbercivisAccountOffer | null> => {
     try {
       dispatch({ type: 'AUTH_START' });
       const offer = await apiService.loginWithIbercivis(code);
       if (offer) {
-        // Not signed in until the person accepts the link.
+        // Not signed in until the person accepts.
         dispatch({ type: 'AUTH_LOGOUT' });
         return offer;
       }
@@ -233,14 +233,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const acceptIbercivisLink = async (offer: IbercivisAccountLinkOffer): Promise<void> => {
+  const acceptIbercivisOffer = async (offer: IbercivisAccountOffer): Promise<void> => {
     try {
       dispatch({ type: 'AUTH_START' });
-      await apiService.acceptIbercivisLink(offer);
+      await apiService.acceptIbercivisOffer(offer);
       const user = await apiService.getCurrentUser();
       dispatch({ type: 'AUTH_SUCCESS', payload: user });
     } catch (error) {
-      dispatch({ type: 'AUTH_FAILURE', payload: i18n.t('auth:ibercivis.linkFailed') });
+      const payload = isNewAccountOffer(offer)
+        ? i18n.t('auth:ibercivis.newAccountFailed')
+        : i18n.t('auth:ibercivis.linkFailed');
+      dispatch({ type: 'AUTH_FAILURE', payload });
       throw error;
     }
   };
@@ -271,7 +274,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     loginWithGoogle,
     loginWithIbercivis,
-    acceptIbercivisLink,
+    acceptIbercivisOffer,
     logout,
     updateUser,
     clearError,

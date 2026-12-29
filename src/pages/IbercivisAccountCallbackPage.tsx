@@ -5,10 +5,11 @@ import { Box, Typography } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import {
   finishIbercivisAccountSignIn,
-  IbercivisAccountLinkOffer,
+  IbercivisAccountOffer,
+  isNewAccountOffer,
   NoPendingSignIn,
 } from '../services/ibercivisAccount';
-import { IbercivisAccountLinkStep } from './IbercivisAccountLinkStep';
+import { IbercivisAccountStep } from './IbercivisAccountStep';
 import { AuthShell } from '../components/ui/AuthShell';
 import { Banner } from '../components/ui/Banner';
 import { MONO } from '../theme/theme';
@@ -22,16 +23,16 @@ import { darkTokens as T } from '../theme/tokens';
  * service, the answer is not the one this browser asked for, or the API refuses
  * the arrival -- `AuthContext.loginWithIbercivis` says which refusal is which.
  *
- * When an OpenRed account already holds the address, the API may offer to link
- * it instead, and the page asks before signing anybody in.
+ * When the API answers with an offer instead, the page shows
+ * `IbercivisAccountStep` before signing anybody in.
  */
 const IbercivisAccountCallbackPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(['auth']);
-  const { loginWithIbercivis, acceptIbercivisLink, error } = useAuth();
+  const { loginWithIbercivis, acceptIbercivisOffer, error } = useAuth();
   const [failure, setFailure] = useState<'noPendingSignIn' | 'failed' | null>(null);
-  const [offer, setOffer] = useState<IbercivisAccountLinkOffer | null>(null);
-  const [linking, setLinking] = useState(false);
+  const [offer, setOffer] = useState<IbercivisAccountOffer | null>(null);
+  const [accepting, setAccepting] = useState(false);
   // The code and its verifier are good once, and StrictMode runs effects twice.
   const started = useRef(false);
 
@@ -41,8 +42,8 @@ const IbercivisAccountCallbackPage: React.FC = () => {
     (async () => {
       try {
         const code = await finishIbercivisAccountSignIn(new URL(window.location.href));
-        const linkOffer = await loginWithIbercivis(code);
-        if (linkOffer) setOffer(linkOffer);
+        const answer = await loginWithIbercivis(code);
+        if (answer) setOffer(answer);
         else navigate('/', { replace: true });
       } catch (reason) {
         setFailure(reason instanceof NoPendingSignIn ? 'noPendingSignIn' : 'failed');
@@ -53,15 +54,15 @@ const IbercivisAccountCallbackPage: React.FC = () => {
 
   const accept = async () => {
     if (!offer) return;
-    setLinking(true);
+    setAccepting(true);
     try {
-      await acceptIbercivisLink(offer);
+      await acceptIbercivisOffer(offer);
       navigate('/', { replace: true });
     } catch {
       setOffer(null);
       setFailure('failed');
     } finally {
-      setLinking(false);
+      setAccepting(false);
     }
   };
 
@@ -72,9 +73,10 @@ const IbercivisAccountCallbackPage: React.FC = () => {
       footer={<Link to="/login">{t('auth:ibercivis.backToSignIn')}</Link>}
     >
       {offer ? (
-        <IbercivisAccountLinkStep
+        <IbercivisAccountStep
+          question={isNewAccountOffer(offer) ? 'newAccount' : 'link'}
           email={offer.email}
-          busy={linking}
+          busy={accepting}
           onAccept={accept}
           onDecline={() => navigate('/login', { replace: true })}
         />

@@ -173,17 +173,19 @@ succeeds and the bundle is fine; there is nothing to fix here.
 while `/login` hides the Ibercivis button, this app gives a newcomer no way to get an account. A
 newcomer who signs in with an Ibercivis account **gets a separate OpenRed account** with none
 of the measurements of any account they already have — the paragraph under the button says so
-before anybody presses it. Where an OpenRed account already holds the address the service sends,
-the API either refuses the arrival, and the page says to use that account's password instead, or
+before anybody presses it. When `IBERCIVIS_ACCOUNT_ONLY` is on in the API, the callback page first
+shows OpenRed's terms and asks whether to create that account. Where an OpenRed account already
+holds the address the service sends, the API either refuses the arrival, and the page says to use that account's password instead, or
 offers to link that account. The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides which. When
 it is off, the API refuses. When it is on, the API offers the link. The API's `LOCAL-DEV.md` says
-more. With the offer, the callback page shows
-`src/pages/IbercivisAccountLinkStep.tsx` and signs in only if the person accepts. Declining goes
-back to `/login` and posts nothing. The step's text is a placeholder, and
-`IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/services/ibercivisAccount.ts` names its version.
+more.
 
-`CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
-step's tests.
+`src/pages/IbercivisAccountStep.tsx` asks both questions, and the page signs in only if the person
+accepts. Declining goes back to `/login` and posts nothing. Both texts are placeholders.
+`IBERCIVIS_ACCOUNT_LINK_WORDING` and `IBERCIVIS_NEW_ACCOUNT_WORDING` in
+`src/services/ibercivisAccount.ts` name their versions, and the API refuses any other.
+
+`CI=true npx react-scripts test --watchAll=false src/pages/Ibercivis` runs the tests of both.
 
 ### When `/login` shows the button
 

@@ -50,13 +50,16 @@ interface Pending {
 }
 
 /**
- * The version of the wording `IbercivisAccountLinkStep` shows. The API records
+ * The version of the wording `IbercivisAccountStep` shows when it asks to link. The API records
  * it with the acceptance and refuses an acceptance of any other, so it changes
  * with that text, in the Flutter client and in the API's
  * `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
  * the wording shared by the Ibercivis sites is agreed.
  */
 export const IBERCIVIS_ACCOUNT_LINK_WORDING = '2026-12-placeholder';
+
+/** The same, for the text it shows before an account is created: the API's `IBERCIVIS_NEW_ACCOUNT_WORDING`. */
+export const IBERCIVIS_NEW_ACCOUNT_WORDING = '2026-12-new-account-placeholder';
 
 /**
  * The API's answer when an OpenRed account already holds the address: no token
@@ -66,6 +69,18 @@ export interface IbercivisAccountLinkOffer {
   link_ticket: string;
   email: string;
 }
+
+/** Its answer when no OpenRed account holds the address: an offer to create one, on the same terms. */
+export interface IbercivisNewAccountOffer {
+  new_account_ticket: string;
+  email: string;
+}
+
+export type IbercivisAccountOffer = IbercivisAccountLinkOffer | IbercivisNewAccountOffer;
+
+/** The name of the ticket is what says which of the two an offer is. */
+export const isNewAccountOffer = (offer: IbercivisAccountOffer): offer is IbercivisNewAccountOffer =>
+  'new_account_ticket' in offer;
 
 /** What the callback page hands to the API. */
 export interface IbercivisAccountCode {
