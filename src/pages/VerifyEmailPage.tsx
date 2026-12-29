@@ -12,7 +12,7 @@ import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 const VerifyEmailPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation(['auth', 'legal']);
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +88,7 @@ const VerifyEmailPage: React.FC = () => {
       </Box>
       <Banner variant="danger" title={t('verify.errorBannerTitle')}>{error}</Banner>
       <Typography sx={{ fontSize: 12, color: T.textDim, mt: 2, lineHeight: 1.6 }}>
-        {t('verify.expiredHint')}
+        {t('verify.expiredHint', { contact: t('legal:common.contactEmail') })}
       </Typography>
     </AuthShell>
   );
