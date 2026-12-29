@@ -2,8 +2,10 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { API_BASE_URL } from '../config/api';
 import {
   IBERCIVIS_ACCOUNT_LINK_WORDING,
+  IBERCIVIS_NEW_ACCOUNT_WORDING,
   IbercivisAccountCode,
-  IbercivisAccountLinkOffer,
+  IbercivisAccountOffer,
+  isNewAccountOffer,
 } from './ibercivisAccount';
 import {
   User,
@@ -203,25 +205,31 @@ class ApiService {
   /**
    * Posts what `src/services/ibercivisAccount.ts` brought back from the
    * service. The answer is the same token shape a password sign-in gives, so
-   * everything after this point is identical -- unless an OpenRed account
-   * already holds the address. Then the API answers 202 with an offer to link
-   * that account and no token, and this returns the offer.
+   * everything after this point is identical -- unless the API has to ask
+   * first, to link the OpenRed account that already holds the address or to
+   * create one. Then it answers 202 with an offer and no token, and this
+   * returns the offer.
    */
-  async loginWithIbercivis(code: IbercivisAccountCode): Promise<IbercivisAccountLinkOffer | null> {
+  async loginWithIbercivis(code: IbercivisAccountCode): Promise<IbercivisAccountOffer | null> {
     this.clearTokens();
     const response = await this.api.post('/dj-rest-auth/ibercivis/', code);
-    if (response.status === 202) return response.data as IbercivisAccountLinkOffer;
+    if (response.status === 202) return response.data as IbercivisAccountOffer;
     this.setTokens(response.data as AuthTokens);
     return null;
   }
 
-  /** Accepts the offer: links the two accounts, and signs in like any sign-in. */
-  async acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Promise<AuthTokens> {
+  /** Accepts the offer: links or creates the account, and signs in like any sign-in. */
+  async acceptIbercivisOffer(offer: IbercivisAccountOffer): Promise<AuthTokens> {
     this.clearTokens();
-    const response: AxiosResponse<AuthTokens> = await this.api.post('/dj-rest-auth/ibercivis/link/', {
-      link_ticket: offer.link_ticket,
-      wording: IBERCIVIS_ACCOUNT_LINK_WORDING,
-    });
+    const response: AxiosResponse<AuthTokens> = isNewAccountOffer(offer)
+      ? await this.api.post('/dj-rest-auth/ibercivis/new-account/', {
+          new_account_ticket: offer.new_account_ticket,
+          wording: IBERCIVIS_NEW_ACCOUNT_WORDING,
+        })
+      : await this.api.post('/dj-rest-auth/ibercivis/link/', {
+          link_ticket: offer.link_ticket,
+          wording: IBERCIVIS_ACCOUNT_LINK_WORDING,
+        });
     this.setTokens(response.data);
     return response.data;
   }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import i18n from '../i18n';
-import { IbercivisAccountLinkStep } from './IbercivisAccountLinkStep';
+import { IbercivisAccountStep } from './IbercivisAccountStep';
 
 beforeAll(() => i18n.changeLanguage('en'));
 
@@ -9,7 +9,12 @@ function showStep() {
   const accept = jest.fn();
   const decline = jest.fn();
   render(
-    <IbercivisAccountLinkStep email="veteran@openred.invalid" onAccept={accept} onDecline={decline} />,
+    <IbercivisAccountStep
+      question="link"
+      email="veteran@openred.invalid"
+      onAccept={accept}
+      onDecline={decline}
+    />,
   );
   return { accept, decline };
 }
