@@ -17,6 +17,7 @@ const NEW_ACCOUNT = '/dj-rest-auth/ibercivis/new-account/';
 const OFFER = { new_account_ticket: 'a-ticket', email: 'newcomer@openred.invalid' };
 
 beforeAll(() => i18n.changeLanguage('en'));
+beforeEach(() => localStorage.clear());
 
 let request: jest.SpyInstance;
 
