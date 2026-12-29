@@ -4,12 +4,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { Navigate, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext';
 import { Box, Typography } from '@mui/material';
 import { AuthShell } from '../components/ui/AuthShell';
 import { Form, FieldRow, FieldLabel, FieldError, AuthInput, PrimaryButton, TermsNotice } from '../components/ui/Form';
 import { Banner } from '../components/ui/Banner';
 import { darkTokens as T } from '../theme/tokens';
+import apiService from '../services/api';
 import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 interface RegisterFormData {
@@ -21,7 +21,6 @@ interface RegisterFormData {
 const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(['auth', 'validation', 'common']);
-  const { register: registerUser, loading, error, clearError } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const ibercivisAccountOnly = useIbercivisAccountOnly();
@@ -45,7 +44,7 @@ const RegisterPage: React.FC = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: yupResolver(schema),
   });
@@ -69,9 +68,12 @@ const RegisterPage: React.FC = () => {
 
         setFieldErrors(fieldErrs);
 
-        // Si hay errores de campo, mostrar un mensaje general
-        if (Object.keys(fieldErrs).length > 0) {
+        // An error about none of the fields is shown as it came.
+        if (['email', 'password1', 'password2'].some(field => fieldErrs[field])) {
           return t('validation:fixFields');
+        }
+        if (Object.keys(fieldErrs).length > 0) {
+          return Object.values(fieldErrs).join(' ');
         }
       } else if (errorData.detail) {
         return errorData.detail;
@@ -87,8 +89,8 @@ const RegisterPage: React.FC = () => {
     try {
       setSubmitError(null);
       setFieldErrors({});
-      clearError();
-      await registerUser(data);
+      // Not through AuthContext: GuestRoute takes this page away while a sign-in loads.
+      await apiService.register(data);
       // Redirigir a la página de verificación de email
       navigate('/email-verification');
     } catch (error: any) {
@@ -108,10 +110,10 @@ const RegisterPage: React.FC = () => {
       subtitle={t('auth:register.subtitle')}
       footer={<>{t('auth:register.haveAccountFooter')} <Link to="/login">{t('auth:register.signInHere')}</Link></>}
     >
-      {(error || submitError) && (
+      {submitError && (
         <Box sx={{ mb: 2 }}>
           <Banner variant="danger" title={t('auth:register.errorTitle')}>
-            {error || submitError}
+            {submitError}
           </Banner>
         </Box>
       )}
@@ -139,7 +141,7 @@ const RegisterPage: React.FC = () => {
           {(errors.password2 || fieldErrors.password2) && <FieldError>{errors.password2?.message || fieldErrors.password2}</FieldError>}
         </FieldRow>
 
-        <PrimaryButton loading={loading}>{t('auth:register.submit')}</PrimaryButton>
+        <PrimaryButton loading={isSubmitting}>{t('auth:register.submit')}</PrimaryButton>
 
         <TermsNotice>
           {t('auth:register.termsPrefix')} <Link to="/terms-of-service">{t('auth:register.termsLink')}</Link> {t('auth:register.and')}{' '}

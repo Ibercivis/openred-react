@@ -2,10 +2,10 @@
  * What the API says about its sign-in (`GET /dj-rest-auth/sign-in-options/`).
  *
  * Whether it takes only an Ibercivis account (`IBERCIVIS_ACCOUNT_ONLY` there).
- * With it on, the API refuses the password form, the password reset pages and
- * the Google button, so this app hides them. It also decides when `/login`
- * shows the Ibercivis button: LOCAL-DEV.md has the table. And the page of the
- * Ibercivis account (`ibercivis_account_url`), where the address of the account
+ * With it on, the API refuses the password form, the sign-up form, the password
+ * reset pages and the Google button, so this app hides them. It also decides
+ * when `/login` shows the Ibercivis button: LOCAL-DEV.md has the table. And the
+ * page of the Ibercivis account (`ibercivis_account_url`), where the address of the account
  * changes while the setting is on.
  *
  * Asked once per page load. An API that cannot be asked is taken to have its

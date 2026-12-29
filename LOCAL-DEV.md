@@ -148,8 +148,8 @@ If you ever see that error again, you are pointing at an API that does not have 
 The Ibercivis citizen science sites share one sign-in service, reached over OpenID Connect; why,
 and the service itself, live in
 [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation). The button is on
-`/login`. "When `/login` shows the button, and `/register` the sign-up form" below says when. This
-app never shows it unless both of these are set:
+`/login`. "When the button and the sign-up form are shown" below says when. This app never shows it
+unless both of these are set:
 
 | Variable | |
 |---|---|
@@ -182,7 +182,7 @@ back to `/login` and posts nothing. The step's text is a placeholder, and
 `CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
 step's tests.
 
-### When `/login` shows the button, and `/register` the sign-up form
+### When the button and the sign-up form are shown
 
 The page asks the API `GET /dj-rest-auth/sign-in-options/` once per load
 (`src/services/signInOptions.ts`). The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides the

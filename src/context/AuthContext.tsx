@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import { User, LoginCredentials, RegisterData } from '../types';
+import { User, LoginCredentials } from '../types';
 import { IbercivisAccountCode, IbercivisAccountLinkOffer } from '../services/ibercivisAccount';
 import { apiService } from '../services/api';
 import { ibercivisAccountOnly } from '../services/signInOptions';
@@ -15,7 +15,6 @@ interface AuthState {
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   loginWithGoogle: (accessToken: string) => Promise<void>;
-  register: (userData: RegisterData) => Promise<void>;
   /** Resolves to an offer, and signs nobody in, when an OpenRed account already holds the address. */
   loginWithIbercivis: (code: IbercivisAccountCode) => Promise<IbercivisAccountLinkOffer | null>;
   acceptIbercivisLink: (offer: IbercivisAccountLinkOffer) => Promise<void>;
@@ -204,53 +203,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const register = async (userData: RegisterData): Promise<void> => {
-    try {
-      dispatch({ type: 'AUTH_START' });
-      
-      // Registrar usuario
-      await apiService.register(userData);
-      
-      // Con email verification = mandatory, el usuario NO estará autenticado inmediatamente
-      // No intentar obtener datos del usuario, solo limpiar el estado de loading
-      dispatch({ type: 'AUTH_LOGOUT' }); // Esto limpia loading y mantiene al usuario sin autenticar
-      
-    } catch (error: any) {
-      let errorMessage = i18n.t('auth:register.createError');
-
-      if (error.response?.data) {
-        const errorData = error.response.data;
-        
-        // Si hay errores específicos de campo, formatearlos
-        if (typeof errorData === 'object' && !errorData.detail) {
-          const fieldErrors: string[] = [];
-          
-          Object.keys(errorData).forEach(field => {
-            const fieldError = errorData[field];
-            if (Array.isArray(fieldError)) {
-              fieldErrors.push(`${field}: ${fieldError.join(', ')}`);
-            } else if (typeof fieldError === 'string') {
-              fieldErrors.push(`${field}: ${fieldError}`);
-            }
-          });
-          
-          if (fieldErrors.length > 0) {
-            errorMessage = fieldErrors.join('\n');
-          }
-        } else if (errorData.detail) {
-          errorMessage = errorData.detail;
-        } else if (errorData.message) {
-          errorMessage = errorData.message;
-        } else if (typeof errorData === 'string') {
-          errorMessage = errorData;
-        }
-      }
-      
-      dispatch({ type: 'AUTH_FAILURE', payload: errorMessage });
-      throw error;
-    }
-  };
-
   const loginWithIbercivis = async (code: IbercivisAccountCode): Promise<IbercivisAccountLinkOffer | null> => {
     try {
       dispatch({ type: 'AUTH_START' });
@@ -318,7 +270,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     ...state,
     login,
     loginWithGoogle,
-    register,
     loginWithIbercivis,
     acceptIbercivisLink,
     logout,

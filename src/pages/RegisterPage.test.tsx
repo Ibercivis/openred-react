@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '../i18n';
-import { AuthProvider } from '../context/AuthContext';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 import apiService from '../services/api';
 import { useIbercivisAccountOnly } from '../services/signInOptions';
 import RegisterPage from './RegisterPage';
@@ -19,12 +19,16 @@ const registerAccount = jest.spyOn(apiService, 'register');
 beforeAll(() => i18n.changeLanguage('en'));
 beforeEach(() => registerAccount.mockReset().mockResolvedValue());
 
+/** Like the route guard in App.tsx, which takes the page away during a sign-in. */
+const Guest: React.FC<{ children: React.ReactNode }> = ({ children }) =>
+  useAuth().loading ? null : <>{children}</>;
+
 function show() {
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={['/register']}>
         <Routes>
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<Guest><RegisterPage /></Guest>} />
           <Route path="/login" element={<p>the sign-in page</p>} />
           <Route path="/email-verification" element={<p>check your email</p>} />
         </Routes>
@@ -54,7 +58,7 @@ test("with the API's own sign-ins open, a newcomer creates an account and is tol
   });
 });
 
-test('with only an Ibercivis account taken, leads to the sign-in page', () => {
+test('when the API takes only an Ibercivis account, leads to the sign-in page', () => {
   only.mockReturnValue(true);
 
   show();
@@ -71,13 +75,24 @@ test('shows no form before the API has said whether it takes one', () => {
   expect(screen.queryByText('the sign-in page')).not.toBeInTheDocument();
 });
 
-test('says why the API refused the account', async () => {
+test('keeps the form as it was, and says at the field why the API refused the account', async () => {
   only.mockReturnValue(false);
   registerAccount.mockRejectedValue({ response: { data: { email: ['A user with this email already exists.'] } } });
   show();
 
   fillIn();
 
-  expect((await screen.findAllByText(/already exists/i))[0]).toBeInTheDocument();
-  expect(screen.queryByText('check your email')).not.toBeInTheDocument();
+  expect(await screen.findByText('A user with this email already exists.')).toBeInTheDocument();
+  expect(screen.getByText('Please fix the highlighted fields')).toBeInTheDocument();
+  expect(screen.getByLabelText(/^email address/i)).toHaveValue('newcomer@openred.invalid');
+});
+
+test('shows a refusal that is about no field', async () => {
+  only.mockReturnValue(false);
+  registerAccount.mockRejectedValue({ response: { data: { non_field_errors: ['Try again later.'] } } });
+  show();
+
+  fillIn();
+
+  expect(await screen.findByText('Try again later.')).toBeInTheDocument();
 });
