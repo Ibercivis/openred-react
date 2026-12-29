@@ -23,9 +23,8 @@ import { darkTokens as T } from '../theme/tokens';
  * service, the answer is not the one this browser asked for, or the API refuses
  * the arrival -- `AuthContext.loginWithIbercivis` says which refusal is which.
  *
- * The API may answer with an offer instead, to link the OpenRed account that
- * already holds the address or to create one, and the page asks before signing
- * anybody in.
+ * When the API answers with an offer instead, the page shows
+ * `IbercivisAccountStep` before signing anybody in.
  */
 const IbercivisAccountCallbackPage: React.FC = () => {
   const navigate = useNavigate();

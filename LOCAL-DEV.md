@@ -174,8 +174,8 @@ while `/login` hides the Ibercivis button, this app gives a newcomer no way to g
 newcomer who signs in with an Ibercivis account **gets a separate OpenRed account** with none
 of the measurements of any account they already have — the paragraph under the button says so
 before anybody presses it. When `IBERCIVIS_ACCOUNT_ONLY` is on in the API, the callback page first
-shows OpenRed's terms and asks whether to create that account. Where an OpenRed account already holds the address the service sends,
-the API either refuses the arrival, and the page says to use that account's password instead, or
+shows OpenRed's terms and asks whether to create that account. Where an OpenRed account already
+holds the address the service sends, the API either refuses the arrival, and the page says to use that account's password instead, or
 offers to link that account. The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides which. When
 it is off, the API refuses. When it is on, the API offers the link. The API's `LOCAL-DEV.md` says
 more.
