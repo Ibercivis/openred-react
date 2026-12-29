@@ -9,6 +9,7 @@ import { AuthShell } from '../components/ui/AuthShell';
 import { Form, FieldRow, FieldLabel, FieldError, AuthInput, PrimaryButton, TermsNotice } from '../components/ui/Form';
 import { Banner } from '../components/ui/Banner';
 import { darkTokens as T } from '../theme/tokens';
+import { useAuth } from '../context/AuthContext';
 import apiService from '../services/api';
 import { useIbercivisAccountOnly } from '../services/signInOptions';
 
@@ -24,6 +25,13 @@ const RegisterPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const ibercivisAccountOnly = useIbercivisAccountOnly();
+  const { clearError } = useAuth();
+
+  // A failed sign-in leaves its error in AuthContext, and /login would show it again.
+  React.useEffect(() => {
+    clearError();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const schema: yup.ObjectSchema<RegisterFormData> = React.useMemo(
     () =>

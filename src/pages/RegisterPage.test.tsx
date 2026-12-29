@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '../i18n';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import apiService from '../services/api';
@@ -23,13 +23,13 @@ beforeEach(() => registerAccount.mockReset().mockResolvedValue());
 const Guest: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   useAuth().loading ? null : <>{children}</>;
 
-function show() {
+function show(signInPage = <p>the sign-in page</p>, start = '/register') {
   render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/register']}>
+      <MemoryRouter initialEntries={[start]}>
         <Routes>
           <Route path="/register" element={<Guest><RegisterPage /></Guest>} />
-          <Route path="/login" element={<p>the sign-in page</p>} />
+          <Route path="/login" element={signInPage} />
           <Route path="/email-verification" element={<p>check your email</p>} />
         </Routes>
       </MemoryRouter>
@@ -95,4 +95,29 @@ test('shows a refusal that is about no field', async () => {
   fillIn();
 
   expect(await screen.findByText('Try again later.')).toBeInTheDocument();
+});
+
+/** Signs in with a password the API refuses, and shows the error AuthContext keeps. */
+const SignIn: React.FC = () => {
+  const { login, error } = useAuth();
+  return (
+    <>
+      <p>{error ?? 'no error'}</p>
+      <button onClick={() => login({ email: 'a@openred.invalid', password: 'wrong' }).catch(() => {})}>sign in</button>
+      <Link to="/register">sign up</Link>
+    </>
+  );
+};
+
+test('the error of a failed sign-in is gone when the person goes back to sign in', async () => {
+  only.mockReturnValue(false);
+  jest.spyOn(apiService, 'login').mockRejectedValue({ response: { data: { detail: 'Wrong password.' } } });
+  show(<SignIn />, '/login');
+  userEvent.click(screen.getByRole('button', { name: 'sign in' }));
+  await screen.findByText('Wrong password.');
+
+  userEvent.click(screen.getByRole('link', { name: 'sign up' }));
+  userEvent.click(await screen.findByRole('link', { name: /sign in here/i }));
+
+  expect(screen.getByText('no error')).toBeInTheDocument();
 });
