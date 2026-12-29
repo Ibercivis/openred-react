@@ -74,11 +74,11 @@ test('declining posts nothing and goes back to the sign-in page', async () => {
   expect(posted(NEW_ACCOUNT)).toHaveLength(0);
 });
 
-test('an acceptance the API refuses says that no account was made', async () => {
+test('an acceptance the API refuses asks to sign in again', async () => {
   await arrive(() => Promise.reject({ response: { status: 400, data: {} } }));
 
   fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
 
-  await waitFor(() => expect(screen.getByText(/account was not created.*sign in again/i)).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(/could not confirm.*account was created.*sign in again/i)).toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'Create my account' })).not.toBeInTheDocument();
 });
