@@ -57,5 +57,5 @@ test('says who to write to when the link no longer works', async () => {
 
   show();
 
-  expect(await screen.findByText(/write to frasanz@ibercivis.es/i)).toBeInTheDocument();
+  expect(await screen.findByText(/write to frasanz@ibercivis.es from the address you signed up with/i)).toBeInTheDocument();
 });
