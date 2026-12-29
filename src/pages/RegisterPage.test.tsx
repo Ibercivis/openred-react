@@ -121,3 +121,15 @@ test('the error of a failed sign-in is gone when the person goes back to sign in
 
   expect(screen.getByText('no error')).toBeInTheDocument();
 });
+
+test('shows why the API refused when it takes only an Ibercivis account', async () => {
+  only.mockReturnValue(false);
+  registerAccount.mockRejectedValue({
+    response: { status: 403, data: { detail: 'Sign in with your Ibercivis account.', code: 'ibercivis_account_only' } },
+  });
+  show();
+
+  fillIn();
+
+  expect(await screen.findByText('Sign in with your Ibercivis account.')).toBeInTheDocument();
+});
