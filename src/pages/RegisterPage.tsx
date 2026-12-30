@@ -85,8 +85,6 @@ const RegisterPage: React.FC = () => {
         }
       } else if (errorData.detail) {
         return errorData.detail;
-      } else if (errorData.message) {
-        return errorData.message;
       }
     }
 
