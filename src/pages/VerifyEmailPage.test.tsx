@@ -50,3 +50,12 @@ test('confirms the address otherwise', async () => {
   expect(await screen.findByText(/account verified/i)).toBeInTheDocument();
   expect(verifyEmail).toHaveBeenCalledWith('abc');
 });
+
+test('says who to write to when the link no longer works', async () => {
+  only.mockReturnValue(false);
+  verifyEmail.mockRejectedValue({ response: { status: 404, data: { detail: 'Not found.' } } });
+
+  show();
+
+  expect(await screen.findByText(/write to frasanz@ibercivis.es from the address you signed up with/i)).toBeInTheDocument();
+});

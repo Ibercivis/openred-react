@@ -445,6 +445,12 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterData {
+  email: string;
+  password1: string;
+  password2: string;
+}
+
 export interface ApiResponse<T> {
   count?: number;
   next?: string;

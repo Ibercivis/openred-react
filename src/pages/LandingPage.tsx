@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ContentPage } from '../components/ui/ContentPage';
 import { darkTokens as T } from '../theme/tokens';
 import { MONO } from '../theme/theme';
+import { useIbercivisAccountOnly } from '../services/signInOptions';
 
 const FEATURE_KEYS = ['map', 'data', 'community', 'app'] as const;
 
@@ -18,6 +19,7 @@ const footerLinkSx = {
 
 const LandingPage: React.FC = () => {
   const { t } = useTranslation('landing');
+  const showSignUp = useIbercivisAccountOnly() === false;
 
   return (
     <ContentPage kicker={t('kicker')} title={t('title')} meta={t('meta')} maxWidth={880}>
@@ -25,7 +27,12 @@ const LandingPage: React.FC = () => {
 
       {/* CTA */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mt: 3 }}>
-        <Button component={RouterLink} to="/login" variant="contained" sx={{ fontWeight: 600 }}>
+        {showSignUp && (
+          <Button component={RouterLink} to="/register" variant="contained" sx={{ fontWeight: 600 }}>
+            {t('cta.register')}
+          </Button>
+        )}
+        <Button component={RouterLink} to="/login" variant={showSignUp ? 'outlined' : 'contained'} sx={{ fontWeight: 600 }}>
           {t('cta.login')}
         </Button>
         <Button component={RouterLink} to="/" variant="text" sx={{ fontFamily: MONO, fontSize: 12, color: T.textMid }}>

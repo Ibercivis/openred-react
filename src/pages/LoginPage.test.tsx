@@ -88,3 +88,19 @@ test('says signing in is unavailable when this build cannot offer an Ibercivis a
 
   expect(screen.getByText(/not available right now/i)).toBeInTheDocument();
 });
+
+test("with the API's own sign-ins open, leads a newcomer to the sign-up form", () => {
+  only.mockReturnValue(false);
+
+  showLoginPage();
+
+  expect(screen.getByRole('link', { name: /sign up/i })).toHaveAttribute('href', '/register');
+});
+
+test.each([true, undefined])('leads nobody to the sign-up form when the API says %s', (answer) => {
+  only.mockReturnValue(answer);
+
+  showLoginPage();
+
+  expect(screen.queryByRole('link', { name: /sign up/i })).not.toBeInTheDocument();
+});

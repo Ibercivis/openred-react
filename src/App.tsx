@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import IbercivisAccountCallbackPage from './pages/IbercivisAccountCallbackPage';
 import EmailVerificationPage from './pages/EmailVerificationPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
@@ -103,11 +104,13 @@ function App() {
                     </GuestRoute>
                   } 
                 />
-                {/* No account is created here any more: a newcomer signs in with
-                    an Ibercivis account. Old links and mails still point here. */}
-                <Route
-                  path="/register"
-                  element={<Navigate to="/login" replace />}
+                <Route 
+                  path="/register" 
+                  element={
+                    <GuestRoute>
+                      <RegisterPage />
+                    </GuestRoute>
+                  } 
                 />
                 <Route
                   path={IBERCIVIS_ACCOUNT_CALLBACK_PATH}

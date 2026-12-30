@@ -148,8 +148,8 @@ If you ever see that error again, you are pointing at an API that does not have 
 The Ibercivis citizen science sites share one sign-in service, reached over OpenID Connect; why,
 and the service itself, live in
 [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation). The button is on
-`/login`. "When `/login` shows the button" below says when. This app never shows it unless both of
-these are set:
+`/login`. "When the button and the sign-up form are shown" below says when. This app never shows it
+unless both of these are set:
 
 | Variable | |
 |---|---|
@@ -168,11 +168,8 @@ this browser keeps, and the checks on the way back. The protocol work is
 TypeScript it does not ship, and `react-scripts` reads source maps from `node_modules`. The build
 succeeds and the bundle is fine; there is nothing to fix here.
 
-**Creating accounts here is over.** `/login` no longer offers a sign-up form, `/register` leads to
-`/login`, and the navbar, the landing page and the confirmation screens no longer invite one. So
-while `/login` hides the Ibercivis button, this app gives a newcomer no way to get an account. A
-newcomer who signs in with an Ibercivis account **gets a separate OpenRed account** with none
-of the measurements of any account they already have — the paragraph under the button says so
+**A newcomer who signs in with an Ibercivis account gets a separate OpenRed account**, with none
+of the measurements of any account they already have. The paragraph under the button says so
 before anybody presses it. Where an OpenRed account already holds the address the service sends,
 the API either refuses the arrival, and the page says to use that account's password instead, or
 offers to link that account. The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides which. When
@@ -185,17 +182,20 @@ back to `/login` and posts nothing. The step's text is a placeholder, and
 `CI=true npx react-scripts test --watchAll=false src/pages/IbercivisAccountLinkStep` runs that
 step's tests.
 
-### When `/login` shows the button
+### When the button and the sign-up form are shown
 
 The page asks the API `GET /dj-rest-auth/sign-in-options/` once per load
 (`src/services/signInOptions.ts`). The setting `IBERCIVIS_ACCOUNT_ONLY` in the API decides the
 answer, so turning it on or off needs no new build of this app.
 
-| The API's answer | `/login` | `/login?ibercivis` |
-|---|---|---|
-| None yet | Neither the button nor the password form | The same |
-| `IBERCIVIS_ACCOUNT_ONLY` is off, or the API cannot be asked | Email and password, and Google | The same, and the Ibercivis button |
-| `IBERCIVIS_ACCOUNT_ONLY` is on | Only the Ibercivis button | The same |
+| The API's answer | `/login` | `/login?ibercivis` | `/register` |
+|---|---|---|---|
+| None yet | Neither the button nor the password form | The same | Nothing |
+| `IBERCIVIS_ACCOUNT_ONLY` is off, or the API cannot be asked | Email and password, and Google | The same, and the Ibercivis button | The sign-up form |
+| `IBERCIVIS_ACCOUNT_ONLY` is on | Only the Ibercivis button | The same | Leads to `/login` |
+
+The links to `/register` in the navbar, on the landing page and on `/login` show only while
+`/register` shows the form. The navbar shows its link only on a wide screen.
 
 **`/login?ibercivis` is for the people who test the Ibercivis sign-in while the setting is off**, in
 production too. No page links to it, and it protects nothing: the sign-in service decides who can
@@ -211,24 +211,18 @@ password. `/profile` shows the address as text instead of a form, with a link to
 Ibercivis account, which the same answer names in `ibercivis_account_url`. The address changes
 there, and the API copies it at the next sign-in.
 
-### What is left of registration
+### An account that was never confirmed
 
-The API's `POST /dj-rest-auth/registration/` is still open, for the Flutter client that calls it.
-This app no longer has a `register()` anywhere, which is the point: the closure is the web's, and
-`LOCAL-DEV.md` in [`Ibercivis/OpenRed`](https://github.com/Ibercivis/OpenRed) carries the rest of
-the reasoning.
-
-One consequence worth knowing. An account here that was **registered but never confirmed** holds
-its address, so the Ibercivis route is refused for it and the web no longer offers a second
-registration. Whoever is in that state needs the confirmation mail they already have, or an
-administrator.
+An account that was **registered but never confirmed** still has its address. The API refuses a
+second registration with that address, and refuses to sign it in with an Ibercivis account. That
+person needs the confirmation mail they already have, or an administrator.
 
 ## What works, and what cannot
 
 Verified against the seeded dataset: the statistics screens, the histogram, the H3 heatmap, tracks
 and their spectra, devices, device models, stations (including the offline one), the PDF reports, and
 sign-in with an email and a password. The API's half of signing in with an Ibercivis account is
-covered by OpenRed's own tests, under `users/`. This app's half, and the absence of any sign-up, are
+covered by OpenRed's own tests, under `users/`. This app's half, and the sign-up form, are
 checked by the Ibercivis sign-in checks in
 [`Ibercivis/OpenRed`](https://github.com/Ibercivis/OpenRed). That repository's workflow checks out
 this branch, `federation`, beside the API, so a pull request here does not run them. Its
